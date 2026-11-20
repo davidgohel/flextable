@@ -143,10 +143,40 @@ typst_stroke_side <- function(color, width, style, side) {
 
 # -- text runs ---------------------------------------------------------------
 
+# Text edges giving each line the height of a line in Word: the line height
+# of the font (gdtools::font_line_metrics(), ascent, descent and line gap)
+# times the line spacing, the baseline at the descent from the bottom. By
+# default Typst measures from the cap height to the baseline, which makes
+# lines lower than in the other outputs. In em, so that they follow the size
+# of the text (superscripts, subscripts).
+typst_text_edges <- function(d) {
+  out <- character(nrow(d))
+  has_font <- !is.na(d$font.family) & nzchar(d$font.family)
+  if (!any(has_font)) {
+    return(out)
+  }
+  m <- gdtools::font_line_metrics(
+    fontname = d$font.family[has_font],
+    fontsize = 72,
+    bold = d$bold[has_font] %in% TRUE,
+    italic = d$italic[has_font] %in% TRUE
+  )
+  ls <- if (is.null(d$line_spacing)) 1 else d$line_spacing[has_font]
+  ls[is.na(ls)] <- 1
+  top <- m$line_height * ls - m$descent
+  out[has_font] <- sprintf(
+    ", top-edge: %sem, bottom-edge: %sem",
+    format_double(top, digits = 3),
+    format_double(-m$descent, digits = 3)
+  )
+  out
+}
+
 runs_as_typst <- function(
   x,
   chunk_data = information_data_chunk(x),
-  image_mode = c("path", "embed")
+  image_mode = c("path", "embed"),
+  ls_df = NULL
 ) {
   image_mode <- match.arg(image_mode)
   order_columns <- intersect(
@@ -162,6 +192,9 @@ runs_as_typst <- function(
   }
 
   dat <- as.data.table(chunk_data)
+  if (!is.null(ls_df) && !is.null(by_columns)) {
+    dat <- merge(dat, as.data.table(ls_df), by = by_columns, all.x = TRUE)
+  }
   runs_types_lst <- runs_types(dat)
 
   # build a #text(...) wrapper from the per-chunk text properties
@@ -178,7 +211,7 @@ runs_as_typst <- function(
       ""
     )
     font <- sprintf(', font: "%s"', d$font.family)
-    inner <- paste0(weight, style, sizearg, fill, font)
+    inner <- paste0(weight, style, sizearg, fill, font, typst_text_edges(d))
     inner <- sub("^, ", "", inner) # drop leading comma
     sprintf("#text(%s)[%s]", inner, d$.body)
   }
@@ -269,10 +302,12 @@ typst_content_strs <- function(x, image_mode = "path") {
   par_data <- information_data_paragraph(x)
   setDT(par_data)
 
+  properties_df <- merge_table_properties(x)
   txt_data <- runs_as_typst(
     x,
     chunk_data = information_data_chunk(x),
-    image_mode = image_mode
+    image_mode = image_mode,
+    ls_df = properties_df[, c(".part", ".row_id", ".col_id", "line_spacing")]
   )
   setDT(txt_data)
 
@@ -547,9 +582,11 @@ gen_raw_typst <- function(x, image_mode = "path") {
   # `#par(justify: true)` (see typst_content_strs). The `#align` wrapper
   # positions the table block itself; cell content is unaffected because
   # every rendered cell carries an explicit `table.cell(align: ...)`.
+  # `leading: 0pt`: the height of the lines is set by the text edges (see
+  # typst_text_edges()), as the line spacing of Word.
   paste0(
     "#[\n",
-    "#set par(justify: false)\n",
+    "#set par(justify: false, leading: 0pt)\n",
     sprintf("#align(%s)[\n", align),
     "#table(\n",
     sprintf("  columns: %s,\n", cols),

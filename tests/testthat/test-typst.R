@@ -314,10 +314,32 @@ test_that("cells are not justified unless text.align is justify", {
   ft <- ft_lib(data.frame(a = "some long text", stringsAsFactors = FALSE))
   ty <- paste(flextable:::gen_raw_typst(ft), collapse = "\n")
   # Quarto sets par(justify: true) document-wide; the table opts out
-  expect_match(ty, "#set par(justify: false)", fixed = TRUE)
+  expect_match(ty, "#set par(justify: false, leading: 0pt)", fixed = TRUE)
   expect_no_match(ty, "justify: true", fixed = TRUE)
 
   ft <- align(ft, align = "justify", part = "body")
   ty <- paste(flextable:::gen_raw_typst(ft), collapse = "\n")
   expect_match(ty, "#par(justify: true)[", fixed = TRUE)
+})
+
+test_that("lines have the height of the font, as in Word", {
+  ft <- ft_lib(data.frame(a = "text", stringsAsFactors = FALSE))
+  m <- gdtools::font_line_metrics(
+    fontname = "Liberation Sans",
+    fontsize = 72
+  )
+  edges <- function(ls) {
+    sprintf(
+      "top-edge: %sem, bottom-edge: %sem",
+      flextable:::format_double(m$line_height * ls - m$descent, digits = 3),
+      flextable:::format_double(-m$descent, digits = 3)
+    )
+  }
+  ty <- flextable:::gen_raw_typst(ft)
+  expect_match(ty, edges(1), fixed = TRUE)
+  # the line spacing of the paragraph gives the height of the line
+  ty <- flextable:::gen_raw_typst(line_spacing(ft, space = 2, part = "all"))
+  expect_match(ty, edges(2), fixed = TRUE)
+  # no leading between lines: the line height is in the text edges
+  expect_match(ty, "leading: 0pt", fixed = TRUE)
 })

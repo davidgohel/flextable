@@ -1,5 +1,13 @@
 # flextable 0.10.6
 
+## changes
+
+- Typst: lines have the height of a line in Word, the line height of the
+font times the line spacing, as in the other outputs. Typst measured them
+from the cap height to the baseline, so that tables were lower than in
+Word, HTML or PDF; tables in Quarto documents rendered to Typst are now
+higher.
+
 ## issues
 
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they were
