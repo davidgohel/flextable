@@ -600,6 +600,11 @@ typst_b64_decoder <- function() {
 #' compile time), so the file is self-contained and compiles offline with
 #' `typst compile`. Equations require the `mitex` Typst package, which is
 #' fetched from the Typst package registry on first compilation.
+#' @section caption:
+#' Captions set with [set_caption()] and the names of the flextables are not
+#' written: the file only contains the tables. In a Quarto document rendered
+#' to Typst, the caption is the one of the chunk (`tbl-cap`), managed by
+#' Quarto.
 #' @param ... flextable objects, possibly named.
 #' @param values a list of flextable objects. If provided, `...` is ignored.
 #' @param path Typst file to be created.

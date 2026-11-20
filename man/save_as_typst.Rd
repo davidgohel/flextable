@@ -31,6 +31,14 @@ compile time), so the file is self-contained and compiles offline with
 \verb{typst compile}. Equations require the \code{mitex} Typst package, which is
 fetched from the Typst package registry on first compilation.
 }
+\section{caption}{
+
+Captions set with \code{\link[=set_caption]{set_caption()}} and the names of the flextables are not
+written: the file only contains the tables. In a Quarto document rendered
+to Typst, the caption is the one of the chunk (\code{tbl-cap}), managed by
+Quarto.
+}
+
 \examples{
 ft <- flextable(head(iris))
 tf <- tempfile(fileext = ".typ")
