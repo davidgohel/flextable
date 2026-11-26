@@ -2,6 +2,14 @@
 
 ## flextable 0.10.6
 
+### changes
+
+- Typst: lines have the height of a line in Word, the line height of the
+  font times the line spacing, as in the other outputs. Typst measured
+  them from the cap height to the baseline, so that tables were lower
+  than in Word, HTML or PDF; tables in Quarto documents rendered to
+  Typst are now higher.
+
 ### issues
 
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they
@@ -14,6 +22,12 @@
   carries the bookdown label, which was defined several times.
 - LaTeX: highlighted text has no margin around it anymore, and the
   height of the font whatever the letters, as in HTML and Word.
+- [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
+  documentation: [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html)
+  is no longer listed among the devices that draw text as measured.
+  Cairo devices round the width of each character, so that text drifts
+  as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device
+  ([\#739](https://github.com/davidgohel/flextable/issues/739)).
 
 ## flextable 0.10.5
 

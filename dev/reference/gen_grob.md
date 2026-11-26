@@ -28,12 +28,14 @@ are drawn with 'equatags' (\>= 0.4.0) and R \>= 4.3; hyperlinks
 ([`officer::hyperlink_ftext()`](https://davidgohel.github.io/officer/reference/hyperlink_ftext.html))
 are drawn as text.
 
-Text is measured with the kerning stored in the font files, as drawn by
-devices that kern ('ragg', 'svglite', 'ggiraph',
-[`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html)). Use a 'ragg',
-'svglite' or 'ggiraph' device for correct rendering: the default
+Text is measured with the kerning stored in the font files and with
+fractional character widths. Use a 'ragg', 'svglite' or 'ggiraph' device
+for correct rendering, they draw text the same way. Other devices can
+draw text wider or narrower than measured: the default
 [`png()`](https://rdrr.io/r/grDevices/png.html) device of macOS (Quartz)
-does not kern, text can then be drawn slightly wider than measured.
+does not kern, and Cairo devices such as
+[`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html) round the width
+of each character, so that the gap grows with the length of the text.
 
 ## Usage
 

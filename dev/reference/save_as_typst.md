@@ -40,6 +40,14 @@ save_as_typst(
 
 the path to the generated file, invisibly.
 
+## caption
+
+Captions set with
+[`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md)
+and the names of the flextables are not written: the file only contains
+the tables. In a Quarto document rendered to Typst, the caption is the
+one of the chunk (`tbl-cap`), managed by Quarto.
+
 ## Examples
 
 ``` r
