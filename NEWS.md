@@ -19,6 +19,10 @@ preceded by `\\`, a line break.
 carries the bookdown label, which was defined several times.
 - LaTeX: highlighted text has no margin around it anymore, and the
 height of the font whatever the letters, as in HTML and Word.
+- `gen_grob()` documentation: `cairo_pdf()` is no longer listed among the
+devices that draw text as measured. Cairo devices round the width of each
+character, so that text drifts as it gets longer; use a 'ragg', 'svglite'
+or 'ggiraph' device (#739).
 
 # flextable 0.10.5
 
