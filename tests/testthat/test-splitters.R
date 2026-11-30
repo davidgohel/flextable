@@ -296,3 +296,28 @@ test_that("split_columns uses the widths of the table", {
   expect_length(pages, 2L)
   expect_true(all(page_widths(pages) <= 4))
 })
+
+test_that("splitting a table of one column keeps a data.frame", {
+  ft <- flextable(data.frame(a = 1:60))
+  for (pages in list(
+    split_rows(ft, max_height = 4),
+    split_to_pages(ft, max_height = 4, max_width = 1)
+  )) {
+    expect_gt(length(pages), 1L)
+    for (p in pages) {
+      expect_s3_class(p$body$dataset, "data.frame")
+      expect_gt(nrow_part(p, "body"), 0L)
+    }
+  }
+  # down to one column by split_columns()
+  ft <- width(flextable(data.frame(a = 1:3, b = 1:3)), width = 2)
+  pages <- split_columns(ft, max_width = 2)
+  expect_length(pages, 2L)
+  for (p in pages) {
+    expect_s3_class(p$body$dataset, "data.frame")
+    expect_identical(nrow_part(p, "body"), 3L)
+  }
+  # a row added to a table of one column
+  ft <- add_body_row(flextable(data.frame(a = 1:3)), values = "x", top = FALSE)
+  expect_identical(nrow_part(ft, "body"), 4L)
+})

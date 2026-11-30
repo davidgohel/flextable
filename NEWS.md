@@ -10,6 +10,9 @@ higher.
 
 ## issues
 
+- `split_rows()` and `split_to_pages()` on a table of one column: the pages
+had a body that was no longer a data.frame, and could not be exported.
+`add_body_row()` failed on a table of one column.
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they were
 written `\textbackslash` and joined the letters after them into an undefined
 command (`\bar` gave `\textbackslashbar`), which stopped the compilation.

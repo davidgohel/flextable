@@ -135,7 +135,7 @@ delete_part <- function(x, part = "header") {
 
 delete_rows_from_part <- function(x, i) {
   # dataset rows
-  x$dataset <- x$dataset[-i, ]
+  x$dataset <- x$dataset[-i, , drop = FALSE]
   # heights
   x$rowheights <- x$rowheights[-i]
   # hrules
@@ -635,7 +635,7 @@ add_body_row <- function(
   }))
   col_j <- which(row_span > 0)
 
-  body_data <- x$body$dataset[nrow(x$body$dataset) + 1, ]
+  body_data <- x$body$dataset[nrow(x$body$dataset) + 1, , drop = FALSE]
 
   if (inherits(values, "paragraph")) {} else if (
     !is.null(attr(values, "names"))
