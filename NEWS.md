@@ -14,6 +14,10 @@ first columns or read in the merged cells of the header with `"header"`.
 The groups of the header are nested, one level per header row: with
 `oversized = "split"`, a group too wide is cut along the groups of the
 next header row, then between its columns.
+- New `split_sizes()`: the height of each group of rows, the width of each
+group of columns and what is repeated on every page, measured as
+`split_rows()`, `split_columns()` and `split_to_pages()` measure them, to
+choose before splitting what to do with the groups that do not fit.
 - `split_rows()` and `split_to_pages()`: `max_height` can be two values, the
 height of the first page then of the next ones, for a first page that shares
 its space with a title.

@@ -59,33 +59,11 @@ split_columns <- function(
   oversized <- check_oversized(oversized)
   max_width <- convin(unit = unit, x = max_width)
   all_keys <- x$col_keys
-
-  if (is.null(rep_cols)) {
-    rep_keys <- character(0)
-  } else {
-    ref_part <- if (nrow_part(x, "header") > 0L) x$header else x$body
-    # as_col_keys validates and resolves formulas/logicals/indices to names
-    resolved <- as_col_keys(ref_part, j = rep_cols, blanks = character())
-    # preserve user-specified order (as_col_keys reorders to dataset order)
-    if (is.character(rep_cols)) {
-      rep_keys <- rep_cols[rep_cols %in% resolved]
-    } else if (is.numeric(rep_cols)) {
-      rep_keys <- all_keys[rep_cols[
-        rep_cols >= 1L & rep_cols <= length(all_keys)
-      ]]
-    } else {
-      rep_keys <- resolved
-    }
-  }
-
-  data_keys <- setdiff(all_keys, rep_keys)
-
-  # the widths of the columns, as they are drawn
-  widths <- dim(x)$widths
-  names(widths) <- all_keys
-  rep_width <- sum(widths[rep_keys])
-  data_widths <- widths[data_keys]
-  available <- max_width - rep_width
+  cols <- column_measures(x, rep_cols, group)
+  rep_keys <- cols$rep_keys
+  data_keys <- cols$data_keys
+  data_widths <- cols$widths
+  available <- max_width - cols$fixed
 
   if (available <= 0) {
     warning(
@@ -96,7 +74,7 @@ split_columns <- function(
 
   packed <- pack_pages(
     sizes = data_widths,
-    levels = column_group_levels(x, group, data_keys),
+    levels = cols$levels,
     available = available,
     oversized = oversized
   )
@@ -320,53 +298,18 @@ split_rows <- function(
     stop("max_height must be one or two numbers.", call. = FALSE)
   }
   max_height <- convin(unit = unit, x = max_height)
-  # heights with the text wrapped at the widths of the columns
-  heights <- wrapped_row_heights(x)
-  n_hdr <- nrow_part(x, "header")
-  n_ftr <- nrow_part(x, "footer")
   n_body <- nrow_part(x, "body")
-
-  hdr_height <- sum(heights[seq_len(n_hdr)])
-  if (n_ftr > 0L) {
-    ftr_height <- sum(heights[seq(n_hdr + n_body + 1L, length(heights))])
-  } else {
-    ftr_height <- 0
-  }
-  body_heights <- heights[seq(n_hdr + 1L, n_hdr + n_body)]
+  rows <- row_measures(x, group)
+  body_heights <- rows$heights
+  group_ids <- rows$group_ids
   # the room for the body on the first page, then on the next ones
-  available <- max_height - hdr_height - ftr_height
+  available <- max_height - rows$fixed
 
   if (any(available <= 0)) {
     warning(
       "max_height is too small to fit header and footer, no pagination performed."
     )
     return(list(x))
-  }
-
-  if (is.character(group)) {
-    if (!identical(group, "keep_with_next")) {
-      stop(
-        "group must be row indices or \"keep_with_next\".",
-        call. = FALSE
-      )
-    }
-    group <- keep_with_next_starts(x)
-  }
-
-  # Build groups from group starts (indices of group starts in body)
-  if (length(group) > 0L) {
-    if (is.unsorted(group, strictly = TRUE)) {
-      stop(
-        "group must be a strictly increasing vector of row indices.",
-        call. = FALSE
-      )
-    }
-    if (any(group < 1L | group > n_body)) {
-      stop("group indices must be between 1 and ", n_body, ".", call. = FALSE)
-    }
-    group_ids <- findInterval(seq_len(n_body), group)
-  } else {
-    group_ids <- seq_len(n_body)
   }
 
   packed <- pack_pages(
@@ -476,6 +419,99 @@ split_to_pages <- function(
   }
 
   ft_list
+}
+
+#' @export
+#' @title Sizes of the groups of a table split into pages
+#' @description Measure what [split_rows()], [split_columns()] and
+#' [split_to_pages()] pack into pages: the height of each group of rows,
+#' the width of each group of columns, and what is repeated on every page.
+#' A program can compare them with the room of its pages and choose, before
+#' splitting, to keep or cut the groups that do not fit (`oversized`), or
+#' to group the rows or columns differently.
+#'
+#' The sizes are measured as the splitting functions measure them: the
+#' heights with the text wrapped at the widths of the columns, the widths
+#' of the columns as they are drawn.
+#' @template params_x
+#' @param group Groups of rows, as in [split_rows()]: body row indices
+#'   that start a group, or `"keep_with_next"`. Default is `integer(0)`,
+#'   every row is a group.
+#' @param group_cols Groups of columns, as `group` in [split_columns()]:
+#'   the columns that start a group, or `"header"`. Default is
+#'   `integer(0)`, every column is a group. With `"header"`, the groups are
+#'   those of the first level, the largest.
+#' @param rep_cols Columns repeated on every page, as in [split_columns()].
+#' @param unit Unit of the sizes, one of `"in"`, `"cm"`, `"mm"`.
+#' @return A list:
+#' - `rows`: a data.frame with one row per group of rows, the first and
+#'   last body rows of the group (`first`, `last`) and its `height`;
+#' - `columns`: a data.frame with one row per group of columns, without
+#'   the repeated columns, the keys of its first and last columns (`first`,
+#'   `last`) and its `width`;
+#' - `fixed_height`: the height of the header and the footer, repeated on
+#'   every page;
+#' - `fixed_width`: the width of the repeated columns.
+#'
+#' The room of a page for the groups of rows is its height minus
+#' `fixed_height`, for the groups of columns its width minus `fixed_width`.
+#' @family table_structure
+#' @examples
+#' ft <- flextable(iris[c(1:4, 51:54, 101:104), ])
+#' ft <- paginate(ft, group = "Species", group_def = "rle")
+#' sizes <- split_sizes(ft, group = "keep_with_next")
+#' sizes$rows
+#' # the groups that would not fit a page 2 inches high
+#' sizes$rows[sizes$rows$height > 2 - sizes$fixed_height, ]
+split_sizes <- function(
+  x,
+  group = integer(0),
+  group_cols = integer(0),
+  rep_cols = NULL,
+  unit = "in"
+) {
+  to_unit <- function(z) convmeters(unit = unit, x = z)
+  rows <- row_measures(x, group)
+  cols <- column_measures(x, rep_cols, group_cols)
+
+  row_groups <- unique(rows$group_ids)
+  row_first <- match(row_groups, rows$group_ids)
+  row_last <- length(rows$group_ids) + 1L -
+    match(row_groups, rev(rows$group_ids))
+  row_sizes <- vapply(
+    row_groups,
+    function(g) sum(rows$heights[rows$group_ids == g]),
+    0
+  )
+
+  col_ids <- if (length(cols$levels)) {
+    cols$levels[[1L]]
+  } else {
+    seq_along(cols$data_keys)
+  }
+  col_groups <- unique(col_ids)
+  col_first <- match(col_groups, col_ids)
+  col_last <- length(col_ids) + 1L - match(col_groups, rev(col_ids))
+  col_sizes <- vapply(
+    col_groups,
+    function(g) sum(cols$widths[col_ids == g]),
+    0
+  )
+
+  list(
+    rows = data.frame(
+      first = row_first,
+      last = row_last,
+      height = to_unit(row_sizes)
+    ),
+    columns = data.frame(
+      first = cols$data_keys[col_first],
+      last = cols$data_keys[col_last],
+      width = to_unit(unname(col_sizes))
+    ),
+    fixed_height = to_unit(rows$fixed),
+    fixed_width = to_unit(cols$fixed)
+  )
 }
 
 # The first rows of the groups of rows kept together in the body: a row
@@ -688,4 +724,76 @@ column_group_levels <- function(x, group, data_keys) {
   starts <- data_keys %in% start_keys
   starts[1L] <- TRUE
   list(cumsum(starts))
+}
+
+# The heights of the body rows (text wrapped at the widths of the columns),
+# the height repeated on each page (header and footer) and the group of
+# each body row.
+row_measures <- function(x, group) {
+  heights <- wrapped_row_heights(x)
+  n_hdr <- nrow_part(x, "header")
+  n_body <- nrow_part(x, "body")
+  body_at <- seq_len(n_body) + n_hdr
+  if (is.character(group)) {
+    if (!identical(group, "keep_with_next")) {
+      stop(
+        "group must be row indices or \"keep_with_next\".",
+        call. = FALSE
+      )
+    }
+    group <- keep_with_next_starts(x)
+  }
+  if (length(group) > 0L) {
+    if (is.unsorted(group, strictly = TRUE)) {
+      stop(
+        "group must be a strictly increasing vector of row indices.",
+        call. = FALSE
+      )
+    }
+    if (any(group < 1L | group > n_body)) {
+      stop("group indices must be between 1 and ", n_body, ".", call. = FALSE)
+    }
+    group_ids <- findInterval(seq_len(n_body), group)
+  } else {
+    group_ids <- seq_len(n_body)
+  }
+  list(
+    heights = heights[body_at],
+    fixed = sum(heights) - sum(heights[body_at]),
+    group_ids = group_ids
+  )
+}
+
+# The repeated columns, in their order, the other columns, their widths (as
+# drawn), the width repeated on each page and the levels of groups of the
+# other columns.
+column_measures <- function(x, rep_cols, group) {
+  all_keys <- x$col_keys
+  if (is.null(rep_cols)) {
+    rep_keys <- character(0)
+  } else {
+    ref_part <- if (nrow_part(x, "header") > 0L) x$header else x$body
+    # as_col_keys validates and resolves formulas/logicals/indices to names
+    resolved <- as_col_keys(ref_part, j = rep_cols, blanks = character())
+    # preserve user-specified order (as_col_keys reorders to dataset order)
+    if (is.character(rep_cols)) {
+      rep_keys <- rep_cols[rep_cols %in% resolved]
+    } else if (is.numeric(rep_cols)) {
+      rep_keys <- all_keys[rep_cols[
+        rep_cols >= 1L & rep_cols <= length(all_keys)
+      ]]
+    } else {
+      rep_keys <- resolved
+    }
+  }
+  data_keys <- setdiff(all_keys, rep_keys)
+  widths <- dim(x)$widths
+  names(widths) <- all_keys
+  list(
+    rep_keys = rep_keys,
+    data_keys = data_keys,
+    widths = widths[data_keys],
+    fixed = sum(widths[rep_keys]),
+    levels = column_group_levels(x, group, data_keys)
+  )
 }

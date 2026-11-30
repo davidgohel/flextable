@@ -588,3 +588,40 @@ test_that("a group too large is cut along the groups of the next level", {
     )
   )
 })
+
+test_that("split_sizes measures the groups as the splitting functions do", {
+  ft <- two_groups_ft()
+  sizes <- split_sizes(ft, group = "keep_with_next")
+  expect_identical(sizes$rows$first, c(1L, 32L))
+  expect_identical(sizes$rows$last, c(31L, 35L))
+  heights <- flextable:::wrapped_row_heights(ft)
+  expect_equal(sum(sizes$rows$height) + sizes$fixed_height, sum(heights))
+  # the group that split_rows() names is the one higher than the room
+  room <- 3 - sizes$fixed_height
+  expect_identical(which(sizes$rows$height > room), 1L)
+  expect_warning(
+    split_rows(ft, max_height = 3, group = "keep_with_next"),
+    sprintf("rows 1 to 31, %.2f in for %.2f in", sizes$rows$height[1], room),
+    fixed = TRUE
+  )
+  # without groups, one group per row
+  expect_identical(nrow(split_sizes(ft)$rows), nrow_part(ft, "body"))
+})
+
+test_that("split_sizes measures the groups of columns and the repeated columns", {
+  ft <- visits_ft()
+  sizes <- split_sizes(ft, group_cols = "header", rep_cols = "id")
+  expect_identical(sizes$columns$first, c("V1", "V4", "V7"))
+  expect_identical(sizes$columns$last, c("V3", "V6", "V9"))
+  expect_equal(sizes$columns$width, rep(2.4, 3))
+  expect_equal(sizes$fixed_width, 0.8)
+  # without groups and repeated columns, one group per column
+  sizes <- split_sizes(ft)
+  expect_identical(sizes$columns$first, ft$col_keys)
+  expect_equal(sizes$fixed_width, 0)
+  # in centimeters
+  expect_equal(
+    split_sizes(ft, group_cols = "header", rep_cols = "id", unit = "cm")$fixed_width,
+    0.8 * 2.54
+  )
+})

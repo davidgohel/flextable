@@ -81,6 +81,7 @@ Other row and column operations:
 \code{\link[=set_header_labels]{set_header_labels()}},
 \code{\link[=split_columns]{split_columns()}},
 \code{\link[=split_rows]{split_rows()}},
+\code{\link[=split_sizes]{split_sizes()}},
 \code{\link[=split_to_pages]{split_to_pages()}}
 }
 \concept{table_structure}
