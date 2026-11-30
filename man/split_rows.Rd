@@ -36,6 +36,9 @@ The height of a row is measured with its text wrapped at the widths of
 the columns, as \code{\link[=gen_grob]{gen_grob()}} wraps it: set the widths before splitting
 (with \code{\link[=width]{width()}}, \code{\link[=autofit]{autofit()}} or \code{\link[=fit_to_width]{fit_to_width()}}). The heights set with
 \code{\link[=height]{height()}} are not used.
+
+Vertically merged cells are kept: a merge cut by a page is merged on each
+page, and its content is shown on both sides.
 }
 \note{
 Footnotes are currently repeated on every page, even when

@@ -30,6 +30,9 @@ wide tables in Word or PowerPoint output.
 
 The widths of the columns are those of the table, as they are drawn: set
 them before splitting (with \code{\link[=width]{width()}}, \code{\link[=autofit]{autofit()}} or \code{\link[=fit_to_width]{fit_to_width()}}).
+
+Merged cells are kept: a merge cut by a page is merged on each page, and
+its content is shown on both sides.
 }
 \examples{
 ft <- flextable(head(mtcars))

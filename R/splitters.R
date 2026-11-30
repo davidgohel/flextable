@@ -7,6 +7,9 @@
 #' The widths of the columns are those of the table, as they are drawn: set
 #' them before splitting (with [width()], [autofit()] or [fit_to_width()]).
 #'
+#' Merged cells are kept: a merge cut by a page is merged on each page, and
+#' its content is shown on both sides.
+#'
 #' @template params_x
 #' @param max_width Maximum width for each page (in inches by default).
 #' @param rep_cols Columns to repeat on every page. Can be a character
@@ -83,20 +86,100 @@ split_columns <- function(x, max_width, rep_cols = NULL, unit = "in") {
 
   lapply(pages, function(idx) {
     keep <- c(rep_keys, data_keys[idx])
+    kept_at <- match(keep, all_keys)
+    # merges of the kept cells, computed before the columns are deleted
+    parts <- c("header", "body", "footer")
+    parts <- parts[vapply(parts, function(pt) nrow_part(x, pt) > 0L, NA)]
+    row_spans <- list()
+    page <- x
+    for (pt in parts) {
+      cut <- cut_part_spans(x[[pt]], kept_at, by = "columns")
+      row_spans[[pt]] <- cut$spans
+      page[[pt]]$content <- cut$content
+    }
     drop <- setdiff(all_keys, keep)
     if (length(drop) > 0L) {
-      out <- delete_columns(x, j = drop)
+      out <- delete_columns(page, j = drop)
     } else {
-      out <- x
+      out <- page
     }
     out$col_keys <- keep
-    for (pt in c("header", "body", "footer")) {
-      if (nrow_part(out, pt) > 0L) {
-        out[[pt]] <- reorder_columns_part(out[[pt]], keep)
-      }
+    for (pt in parts) {
+      out[[pt]] <- reorder_columns_part(out[[pt]], keep)
+      out[[pt]]$spans$rows <- row_spans[[pt]]
+      out[[pt]]$spans$columns <- x[[pt]]$spans$columns[, kept_at, drop = FALSE]
     }
     out
   })
+}
+
+# The spans of a merge, cut to the cells kept on a page: `spans` is a row of
+# `spans$rows` (or a column of `spans$columns`), `kept_at` the positions kept,
+# in their new order. Kept cells of a merge that stay side by side stay
+# merged; a merge cut by the page gives one merge per side. `from` gives, for
+# the first cell of a cut merge, the position of the cell that started the
+# merge: its content has to be shown there.
+cut_spans <- function(spans, kept_at) {
+  head <- seq_along(spans)
+  for (k in seq_along(spans)[-1L]) {
+    if (spans[k] == 0L) {
+      head[k] <- head[k - 1L]
+    }
+  }
+  n <- length(kept_at)
+  new_spans <- integer(n)
+  from <- rep(NA_integer_, n)
+  p <- 1L
+  while (p <= n) {
+    q <- p
+    while (
+      q < n &&
+        kept_at[q + 1L] == kept_at[q] + 1L &&
+        head[kept_at[q + 1L]] == head[kept_at[p]]
+    ) {
+      q <- q + 1L
+    }
+    new_spans[p] <- q - p + 1L
+    if (q > p) {
+      new_spans[seq(p + 1L, q)] <- 0L
+    }
+    if (head[kept_at[p]] != kept_at[p]) {
+      from[p] <- head[kept_at[p]]
+    }
+    p <- q + 1L
+  }
+  list(spans = new_spans, from = from)
+}
+
+# Cut the merges of a part to the columns (`by = "columns"`) or the rows
+# (`by = "rows"`) kept at `kept_at`. Returns the new spans of that direction,
+# in the order of `kept_at`, and the content of the part where the first
+# cell of each cut merge shows the content of the merge.
+cut_part_spans <- function(part, kept_at, by = c("columns", "rows")) {
+  by <- match.arg(by)
+  content <- part$content
+  if (by == "columns") {
+    spans <- part$spans$rows
+    new_spans <- matrix(1, nrow = nrow(spans), ncol = length(kept_at))
+    for (r in seq_len(nrow(spans))) {
+      cut <- cut_spans(spans[r, ], kept_at)
+      new_spans[r, ] <- cut$spans
+      for (p in which(!is.na(cut$from))) {
+        content$data[[r, kept_at[p]]] <- content$data[[r, cut$from[p]]]
+      }
+    }
+  } else {
+    spans <- part$spans$columns
+    new_spans <- matrix(1, nrow = length(kept_at), ncol = ncol(spans))
+    for (j in seq_len(ncol(spans))) {
+      cut <- cut_spans(spans[, j], kept_at)
+      new_spans[, j] <- cut$spans
+      for (p in which(!is.na(cut$from))) {
+        content$data[[kept_at[p], j]] <- content$data[[cut$from[p], j]]
+      }
+    }
+  }
+  list(spans = new_spans, content = content)
 }
 
 # Put the columns of a part in the order of `keys`: their widths, spans,
@@ -161,6 +244,9 @@ valid_row_spans <- function(spans) {
 #' the columns, as [gen_grob()] wraps it: set the widths before splitting
 #' (with [width()], [autofit()] or [fit_to_width()]). The heights set with
 #' [height()] are not used.
+#'
+#' Vertically merged cells are kept: a merge cut by a page is merged on each
+#' page, and its content is shown on both sides.
 #'
 #' @note Footnotes are currently repeated on every page, even when
 #' they reference rows that only appear on a specific page. This
@@ -258,14 +344,19 @@ split_rows <- function(x, max_height, group = integer(0), unit = "in") {
     return(list(x))
   }
 
-  # Split via delete_rows (spans preserved when no vertical span is broken)
   lapply(pages, function(keep_rows) {
     drop_rows <- setdiff(seq_len(n_body), keep_rows)
-    if (length(drop_rows) > 0L) {
-      delete_rows(x, i = drop_rows, part = "body")
-    } else {
-      x
+    if (length(drop_rows) < 1L) {
+      return(x)
     }
+    # vertical merges of the kept rows, computed before the rows are deleted
+    cut <- cut_part_spans(x$body, keep_rows, by = "rows")
+    page <- x
+    page$body$content <- cut$content
+    out <- delete_rows(page, i = drop_rows, part = "body")
+    out$body$spans$columns <- cut$spans
+    out$body$spans$rows <- x$body$spans$rows[keep_rows, , drop = FALSE]
+    out
   })
 }
 

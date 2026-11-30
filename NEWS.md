@@ -13,6 +13,11 @@ higher.
 - `split_rows()` and `split_to_pages()` on a table of one column: the pages
 had a body that was no longer a data.frame, and could not be exported.
 `add_body_row()` failed on a table of one column.
+- `split_columns()` and `split_rows()` keep the merged cells: a merge was
+lost on every page as soon as one merge of the part was cut. A merge cut
+by a page is now merged on each page, its content shown on both sides
+(a header "Visit 2" over three columns cut after the first one gives
+"Visit 2" on both pages).
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they were
 written `\textbackslash` and joined the letters after them into an undefined
 command (`\bar` gave `\textbackslashbar`), which stopped the compilation.

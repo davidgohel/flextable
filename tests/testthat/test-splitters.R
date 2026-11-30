@@ -211,13 +211,17 @@ test_that("split_columns moves the spans and styles of repeated columns", {
   )
 })
 
-test_that("split_columns frees spans broken by a repeated column", {
+test_that("split_columns cuts the spans broken by a repeated column", {
   ft <- flextable(head(iris, 2))
   ft <- add_header_row(ft, values = c("Group", "Sp"), colwidths = c(4, 1))
   pages <- split_columns(ft, max_width = 2.5, rep_cols = "Sepal.Width")
   for (p in pages) {
     expect_true(flextable:::valid_row_spans(p$header$spans$rows))
   }
+  # the repeated column, moved first, keeps "Group" on its own
+  p <- pages[[1]]
+  expect_identical(p$col_keys, c("Sepal.Width", "Sepal.Length", "Petal.Length"))
+  expect_equal(p$header$spans$rows[1, ], c(1, 1, 1))
 })
 
 test_that("split_rows reads the groups of paginate()", {
@@ -297,6 +301,18 @@ test_that("split_columns uses the widths of the table", {
   expect_true(all(page_widths(pages) <= 4))
 })
 
+# text shown by the cells of a row (or a column) of a part
+cell_txt <- function(part, i = NULL, j = NULL) {
+  data <- part$content$data
+  if (is.null(i)) i <- seq_len(nrow(data))
+  if (is.null(j)) j <- seq_len(ncol(data))
+  vapply(
+    data[i, j, drop = FALSE],
+    function(chunk) paste(chunk$txt, collapse = ""),
+    ""
+  )
+}
+
 test_that("splitting a table of one column keeps a data.frame", {
   ft <- flextable(data.frame(a = 1:60))
   for (pages in list(
@@ -320,4 +336,63 @@ test_that("splitting a table of one column keeps a data.frame", {
   # a row added to a table of one column
   ft <- add_body_row(flextable(data.frame(a = 1:3)), values = "x", top = FALSE)
   expect_identical(nrow_part(ft, "body"), 4L)
+})
+
+test_that("split_columns keeps the merges of the header, cut by the page", {
+  wide <- data.frame(
+    id = sprintf("S%02d", 1:3),
+    matrix(1:27, 3, 9, dimnames = list(NULL, sprintf("V%d", 1:9)))
+  )
+  ft <- flextable(wide)
+  ft <- add_header_row(
+    ft,
+    values = c("", "Visit 1", "Visit 2", "Visit 3"),
+    colwidths = c(1, 3, 3, 3)
+  )
+  ft <- width(ft, width = 0.8)
+  pages <- split_columns(ft, max_width = 0.8 * 5, rep_cols = "id")
+  expect_length(pages, 3L)
+  # page 1: Visit 1 kept whole, Visit 2 cut after its first column
+  expect_equal(pages[[1]]$header$spans$rows[1, ], c(1, 3, 0, 0, 1))
+  expect_identical(
+    unname(cell_txt(pages[[1]]$header, i = 1)),
+    c("", "Visit 1", "Visit 1", "Visit 1", "Visit 2")
+  )
+  # page 2: the rest of Visit 2, then the start of Visit 3
+  expect_equal(pages[[2]]$header$spans$rows[1, ], c(1, 2, 0, 2, 0))
+  expect_identical(
+    unname(cell_txt(pages[[2]]$header, i = 1)),
+    c("", "Visit 2", "Visit 2", "Visit 3", "Visit 3")
+  )
+  expect_equal(pages[[3]]$header$spans$rows[1, ], c(1, 1))
+})
+
+test_that("a cut merge shows its content on both pages", {
+  # merge_at() keeps the content of the first cell only
+  ft <- flextable(data.frame(a = c("x", "y"), b = 1:2, c = 3:4, d = 5:6))
+  ft <- merge_at(ft, i = 1, j = 2:4)
+  ft <- width(ft, width = 1)
+  pages <- split_columns(ft, max_width = 3, rep_cols = "a")
+  expect_equal(pages[[2]]$body$spans$rows[1, ], c(1, 1))
+  expect_identical(unname(cell_txt(pages[[2]]$body, i = 1)), c("x", "1"))
+})
+
+test_that("split_rows keeps the vertical merges, cut by the page", {
+  dat <- data.frame(grp = rep(c("A", "B"), each = 6), val = 1:12)
+  ft <- merge_v(flextable(dat), j = "grp")
+  ft <- merge_at(ft, i = 1:2, j = "val")
+  heights <- flextable:::wrapped_row_heights(ft)
+  # room for the header and 4 rows (the last row is a little higher)
+  pages <- split_rows(ft, max_height = sum(heights[1:5]) + 0.05)
+  expect_length(pages, 3L)
+  # page 1: A over rows 1 to 4, val merged over rows 1 and 2
+  expect_equal(pages[[1]]$body$spans$columns[, 1], c(4, 0, 0, 0))
+  expect_equal(pages[[1]]$body$spans$columns[, 2], c(2, 0, 1, 1))
+  # page 2: the end of A, then the start of B, each merged on its rows
+  expect_equal(pages[[2]]$body$spans$columns[, 1], c(2, 0, 2, 0))
+  expect_identical(unname(cell_txt(pages[[2]]$body, j = 1)), c("A", "A", "B", "B"))
+  expect_equal(pages[[3]]$body$spans$columns[, 1], c(4, 0, 0, 0))
+  for (p in pages) {
+    expect_equal(p$body$spans$rows, matrix(1, nrow = 4, ncol = 2))
+  }
 })
