@@ -48,7 +48,8 @@ caption_bookdown_docx_md <- function(x, tab_props = opts_current_table()) {
 caption_default_docx_openxml <- function(
   x,
   keep_with_next = FALSE,
-  allow_autonum = TRUE
+  allow_autonum = TRUE,
+  page_break_before = FALSE
 ) {
   # for rmarkdown::word_document
   # There is no table reference and no cross-references.
@@ -64,7 +65,11 @@ caption_default_docx_openxml <- function(
   }
 
   p_pr <- ""
-  x <- process_caption_fp_par(x, keep_with_next = keep_with_next)
+  x <- process_caption_fp_par(
+    x,
+    keep_with_next = keep_with_next,
+    page_break_before = page_break_before
+  )
   if (!is.null(x$caption$fp_p)) {
     p_pr <- format(x$caption$fp_p, type = "wml")
     if (packageVersion("officer") > numeric_version("0.6.8")) {
@@ -86,6 +91,7 @@ caption_default_docx_openxml <- function(
       sprintf("<w:pStyle w:val=\"%s\"/>", cap_style_id),
       sprintf("<w:jc w:val=\"%s\"/>", x$properties$align),
       if (keep_with_next) "<w:keepNext/>",
+      if (page_break_before) "<w:pageBreakBefore/>",
       "</w:pPr>"
     )
   }
@@ -109,15 +115,25 @@ caption_default_docx_openxml <- function(
   )
   caption_str
 }
-caption_default_rtf <- function(x, keep_with_next = FALSE) {
+caption_default_rtf <- function(
+  x,
+  keep_with_next = FALSE,
+  page_break_before = FALSE
+) {
   if (!has_caption(x)) {
     return("")
   }
 
   p_pr <- ""
-  x <- process_caption_fp_par(x, keep_with_next = keep_with_next)
+  x <- process_caption_fp_par(
+    x,
+    keep_with_next = keep_with_next,
+    page_break_before = page_break_before
+  )
   if (!is.null(x$caption$fp_p)) {
     p_pr <- format(x$caption$fp_p, type = "rtf")
+  } else if (page_break_before) {
+    p_pr <- "\\pagebb "
   }
 
   caption_chunks_str <- caption_chunks_rtf(x)
@@ -308,7 +324,7 @@ has_autonum <- function(x) {
   }
   has_it
 }
-process_caption_fp_par <- function(x, keep_with_next) {
+process_caption_fp_par <- function(x, keep_with_next, page_break_before = FALSE) {
   if (!is.null(x$caption$fp_p)) {
     fp_p <- x$caption$fp_p
     if (x$caption$align_with_table) {
@@ -317,6 +333,9 @@ process_caption_fp_par <- function(x, keep_with_next) {
     fp_p <- update(fp_p, word_style = x$caption$word_stylename)
     if (keep_with_next) {
       fp_p <- update(fp_p, keep_with_next = TRUE)
+    }
+    if (page_break_before) {
+      fp_p <- update(fp_p, page_break_before = TRUE)
     }
     x$caption$fp_p <- fp_p
   }

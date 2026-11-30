@@ -262,7 +262,12 @@ default_fp_text_wml <- function(value) {
 }
 
 
-wml_rows <- function(value, split = FALSE, repeat_headers = TRUE) {
+wml_rows <- function(
+  value,
+  split = FALSE,
+  repeat_headers = TRUE,
+  page_break_before = FALSE
+) {
   # prepare cells formatting properties and add span information
   cell_attributes <- information_data_cell(value)
   span_data <- fortify_span(value)
@@ -423,13 +428,22 @@ wml_rows <- function(value, split = FALSE, repeat_headers = TRUE) {
     wml,
     "</w:tr>"
   )
+  if (isTRUE(page_break_before) && length(rows)) {
+    rows[1] <- sub("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", rows[1], fixed = TRUE)
+  }
 
   paste0(rows, collapse = "")
 }
 
 
 # docx_str -----
-gen_raw_wml <- function(x, ...) {
+# `page_break_before`: page break on the first row of the table; FALSE when
+# the caption above the table carries it.
+gen_raw_wml <- function(
+  x,
+  ...,
+  page_break_before = isTRUE(x$properties$opts_word$page_break_before)
+) {
   align <- x$properties$align
 
   align <- match.arg(align, c("center", "left", "right"), several.ok = FALSE)
@@ -480,7 +494,8 @@ gen_raw_wml <- function(x, ...) {
   tab_str <- wml_rows(
     value = x,
     split = x$properties$opts_word$split,
-    repeat_headers = x$properties$opts_word$repeat_headers
+    repeat_headers = x$properties$opts_word$repeat_headers,
+    page_break_before = page_break_before
   )
   out <- paste0(out, tab_str, "</w:tbl>")
 

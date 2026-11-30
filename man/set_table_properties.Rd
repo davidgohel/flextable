@@ -63,6 +63,13 @@ activated when TRUE. It avoids page break within tables. This
 is handy for small tables, i.e. less than a page height.
 \item 'repeat_headers': Word option 'Repeat as header row' is
 activated and associated to header rows when TRUE.
+\item 'page_break_before': the table starts a new page, in Word and RTF,
+when TRUE ('Word' paragraph option 'Page break before' on its first
+row, or on its caption when the caption is above the table).
+\code{\link[=body_add_flextable]{body_add_flextable()}} and \code{\link[officer:rtf_add]{rtf_add()}} add before the table an empty
+hidden paragraph that takes no room, so that a table that fills its
+page leaves no blank page and two tables in a row are not joined. With
+'bookdown' and 'Quarto' captions, the page break stays on the table.
 }}
 
 \item{opts_pdf}{PDF options as a list. Supported elements are:

@@ -14,6 +14,15 @@ first columns or read in the merged cells of the header with `"header"`.
 The groups of the header are nested, one level per header row: with
 `oversized = "split"`, a group too wide is cut along the groups of the
 next header row, then between its columns.
+- A table can start a new page in 'Word' and RTF documents:
+`set_table_properties(opts_word = list(page_break_before = TRUE))` sets the
+'Word' paragraph option "Page break before" on its first row, or on its
+caption when the caption is above the table. `body_add_flextable()` and
+`rtf_add()` add before such a table an empty hidden paragraph that takes no
+room: a table that fills its page leaves no blank page and two tables in a
+row are not joined. `save_as_docx()` and `save_as_rtf()` gain
+`page_break_before`: each table but the first (or its title) starts a new
+page, for the pieces made by `split_to_pages()`. Requires 'officer' 0.7.10.
 - New `split_sizes()`: the height of each group of rows, the width of each
 group of columns and what is repeated on every page, measured as
 `split_rows()`, `split_columns()` and `split_to_pages()` measure them, to

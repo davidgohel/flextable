@@ -4,7 +4,13 @@
 \alias{save_as_rtf}
 \title{Save flextable objects in an 'RTF' file}
 \usage{
-save_as_rtf(..., values = NULL, path, pr_section = NULL)
+save_as_rtf(
+  ...,
+  values = NULL,
+  path,
+  pr_section = NULL,
+  page_break_before = FALSE
+)
 }
 \arguments{
 \item{...}{flextable objects, objects, possibly named. If named objects, names are
@@ -17,6 +23,11 @@ used as titles. If provided, argument \code{...} will be ignored.}
 
 \item{pr_section}{a \link[officer:prop_section]{officer::prop_section} object that can be used to define page
 layout such as orientation, width and height.}
+
+\item{page_break_before}{if TRUE, each table but the first starts a new
+page; with titles, the title starts the page and stays with its table.
+No blank page is left after a table that fills its page. See
+\code{page_break_before} in \code{\link[=set_table_properties]{set_table_properties()}}.}
 }
 \value{
 a string containing the full name of the generated file

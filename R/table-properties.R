@@ -46,6 +46,13 @@
 #' is handy for small tables, i.e. less than a page height.
 #' - 'repeat_headers': Word option 'Repeat as header row' is
 #' activated and associated to header rows when TRUE.
+#' - 'page_break_before': the table starts a new page, in Word and RTF,
+#' when TRUE ('Word' paragraph option 'Page break before' on its first
+#' row, or on its caption when the caption is above the table).
+#' [body_add_flextable()] and [rtf_add()] add before the table an empty
+#' hidden paragraph that takes no room, so that a table that fills its
+#' page leaves no blank page and two tables in a row are not joined. With
+#' 'bookdown' and 'Quarto' captions, the page break stays on the table.
 #' @param opts_pdf PDF options as a list. Supported elements are:
 #' - 'tabcolsep': space between the text and the left/right border of its containing
 #' cell.
@@ -176,7 +183,8 @@ opts_ft_html <- function(
 opts_ft_word <- function(
   split = get_flextable_defaults()$split,
   keep_with_next = get_flextable_defaults()$keep_with_next,
-  repeat_headers = TRUE
+  repeat_headers = TRUE,
+  page_break_before = FALSE
 ) {
   if (!is.logical(split) || length(split) != 1) {
     stop(
@@ -205,10 +213,23 @@ opts_ft_word <- function(
     )
   }
 
+  if (!is.logical(page_break_before) || length(page_break_before) != 1 ||
+    is.na(page_break_before)) {
+    stop(
+      sprintf(
+        "'%s' is expected to be a single %s.",
+        "page_break_before",
+        "logical"
+      ),
+      call. = FALSE
+    )
+  }
+
   z <- list(
     split = split,
     keep_with_next = keep_with_next,
-    repeat_headers = repeat_headers
+    repeat_headers = repeat_headers,
+    page_break_before = page_break_before
   )
   class(z) <- "opts_ft_word"
   z

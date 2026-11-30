@@ -306,6 +306,11 @@ knit_to_wml <- function(x, bookdown = FALSE, quarto = FALSE) {
   if (is_rdocx_document || quarto) {
     word_autonum <- TRUE
   }
+  # the page break is on the caption when it is above the table, except
+  # with 'bookdown' and 'Quarto' captions, written elsewhere
+  page_break <- isTRUE(x$properties$opts_word$page_break_before)
+  caption_break <- page_break && topcaption && !bookdown && !quarto &&
+    has_caption(x)
   if (bookdown) {
     caption <- caption_bookdown_docx_md(x)
   } else if (quarto) {
@@ -314,11 +319,12 @@ knit_to_wml <- function(x, bookdown = FALSE, quarto = FALSE) {
     caption <- caption_default_docx_openxml(
       x,
       keep_with_next = apply_cap_kwn,
-      allow_autonum = word_autonum
+      allow_autonum = word_autonum,
+      page_break_before = caption_break
     )
   }
 
-  table_str <- gen_raw_wml(x = x)
+  table_str <- gen_raw_wml(x = x, page_break_before = page_break && !caption_break)
 
   if (bookdown) {
     out <- c(
@@ -914,6 +920,10 @@ save_as_pptx <- function(..., values = NULL, path) {
 #' @param pr_section a [officer::prop_section] object that can be used to define page
 #' layout such as orientation, width and height.
 #' @param align left, center (default) or right.
+#' @param page_break_before if TRUE, each table but the first starts a new
+#' page; with titles, the title starts the page and stays with its table.
+#' No blank page is left after a table that fills its page. See
+#' `page_break_before` in [set_table_properties()].
 #' @return a string containing the full name of the generated file
 #' @examples
 #'
@@ -945,7 +955,8 @@ save_as_docx <- function(
   values = NULL,
   path,
   pr_section = NULL,
-  align = "center"
+  align = "center",
+  page_break_before = FALSE
 ) {
   if (is.null(values)) {
     values <- list(...)
@@ -969,12 +980,32 @@ save_as_docx <- function(
   z <- read_docx()
 
   for (i in seq_along(values)) {
+    new_page <- isTRUE(page_break_before) && i > 1L
+    value <- values[[i]]
     if (show_names) {
-      z <- body_add_par(z, titles[i], style = "heading 2")
+      if (new_page) {
+        # the title starts the page, the table follows it
+        title <- fpar(
+          titles[i],
+          fp_p = fp_par_lite(
+            word_style = "heading 2",
+            keep_with_next = TRUE,
+            page_break_before = TRUE
+          )
+        )
+        z <- body_add_fpar(z, title)
+        value$properties$opts_word$page_break_before <- FALSE
+      } else {
+        z <- body_add_par(z, titles[i], style = "heading 2")
+      }
+    } else if (new_page) {
+      # the table starts the page; body_add_flextable() adds the hidden
+      # paragraph that separates it from the previous table
+      value$properties$opts_word$page_break_before <- TRUE
     } else {
       z <- body_add_par(z, "")
     }
-    z <- body_add_flextable(z, values[[i]], align = align)
+    z <- body_add_flextable(z, value, align = align)
   }
   z <- body_set_default_section(z, pr_section)
   print(z, target = path)
@@ -1084,6 +1115,10 @@ repair_docx <- function(path, target = path) {
 #' @param path Word file to be created
 #' @param pr_section a [officer::prop_section] object that can be used to define page
 #' layout such as orientation, width and height.
+#' @param page_break_before if TRUE, each table but the first starts a new
+#' page; with titles, the title starts the page and stays with its table.
+#' No blank page is left after a table that fills its page. See
+#' `page_break_before` in [set_table_properties()].
 #' @return a string containing the full name of the generated file
 #' @family flextable_output_export
 #' @seealso [paginate()]
@@ -1115,7 +1150,13 @@ repair_docx <- function(path, target = path) {
 #'   path = tf, pr_section = sect_properties
 #' )
 #' @importFrom officer rtf_doc fp_text_lite fpar
-save_as_rtf <- function(..., values = NULL, path, pr_section = NULL) {
+save_as_rtf <- function(
+  ...,
+  values = NULL,
+  path,
+  pr_section = NULL,
+  page_break_before = FALSE
+) {
   if (is.null(values)) {
     values <- list(...)
   }
@@ -1137,6 +1178,12 @@ save_as_rtf <- function(..., values = NULL, path, pr_section = NULL) {
   z <- rtf_doc(def_sec = pr_section)
 
   for (i in seq_along(values)) {
+    new_page <- isTRUE(page_break_before) && i > 1L
+    value <- values[[i]]
+    if (new_page) {
+      # with a title, the title starts the page; without, the table does
+      value$properties$opts_word$page_break_before <- !show_names
+    }
     if (show_names) {
       z <- rtf_add(
         z,
@@ -1145,7 +1192,8 @@ save_as_rtf <- function(..., values = NULL, path, pr_section = NULL) {
           fp_p = fp_par(
             text.align = "left",
             padding.top = 6,
-            padding.bottom = 6
+            padding.bottom = 6,
+            page_break_before = new_page
           ),
           fp_t = fp_text_lite(
             bold = TRUE,
@@ -1155,7 +1203,7 @@ save_as_rtf <- function(..., values = NULL, path, pr_section = NULL) {
         )
       )
     }
-    z <- rtf_add(z, values[[i]])
+    z <- rtf_add(z, value)
   }
   print(z, target = path)
   invisible(path)

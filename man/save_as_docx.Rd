@@ -4,7 +4,14 @@
 \alias{save_as_docx}
 \title{Save flextable objects in a 'Word' file}
 \usage{
-save_as_docx(..., values = NULL, path, pr_section = NULL, align = "center")
+save_as_docx(
+  ...,
+  values = NULL,
+  path,
+  pr_section = NULL,
+  align = "center",
+  page_break_before = FALSE
+)
 }
 \arguments{
 \item{...}{flextable objects, objects, possibly named. If named objects, names are
@@ -19,6 +26,11 @@ used as titles. If provided, argument \code{...} will be ignored.}
 layout such as orientation, width and height.}
 
 \item{align}{left, center (default) or right.}
+
+\item{page_break_before}{if TRUE, each table but the first starts a new
+page; with titles, the title starts the page and stays with its table.
+No blank page is left after a table that fills its page. See
+\code{page_break_before} in \code{\link[=set_table_properties]{set_table_properties()}}.}
 }
 \value{
 a string containing the full name of the generated file

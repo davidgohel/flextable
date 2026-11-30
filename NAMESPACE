@@ -333,6 +333,7 @@ importFrom(knitr,
 )
 importFrom(officer,
   add_slide,
+  body_add_fpar,
   body_add_par,
   body_add_xml,
   body_set_default_section,

@@ -36,7 +36,7 @@
 #' one of "after", "before", "on" (end of line).
 #' @param topcaption if TRUE caption is added before the table, if FALSE,
 #' caption is added after the table.
-#' @importFrom officer body_add_xml
+#' @importFrom officer body_add_xml body_add_fpar
 #' @seealso [knit_print.flextable()], [save_as_docx()]
 #' @examples
 #' \dontshow{
@@ -121,6 +121,10 @@ body_add_flextable <- function(
   value <- flextable_global$defaults$post_process_docx(value)
   value <- fix_border_issues(value)
 
+  page_break <- isTRUE(value$properties$opts_word$page_break_before)
+  # the page break is on the caption when it is above the table
+  caption_break <- page_break && topcaption && has_caption(value)
+
   caption_str <- NULL
   if (has_caption(value)) {
     if (topcaption) {
@@ -132,15 +136,26 @@ body_add_flextable <- function(
     caption_str <- caption_default_docx_openxml(
       x = value,
       keep_with_next = apply_cap_kwn,
-      allow_autonum = TRUE
+      allow_autonum = TRUE,
+      page_break_before = caption_break
     )
-    if ("" %in% caption_str) caption_str <- NULL
+    if ("" %in% caption_str) {
+      caption_str <- NULL
+      caption_break <- FALSE
+    }
   }
 
+  if (page_break) {
+    x <- body_add_fpar(x = x, value = page_break_separator(), pos = pos)
+  }
   if (topcaption && !is.null(caption_str)) {
     x <- body_add_xml(x = x, str = caption_str, pos = pos)
   }
-  out <- gen_raw_wml(value, doc = x)
+  out <- gen_raw_wml(
+    value,
+    doc = x,
+    page_break_before = page_break && !caption_break
+  )
 
   x <- body_add_xml(x = x, str = out, pos = pos)
 

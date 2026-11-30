@@ -107,7 +107,7 @@ rtf_cells <- function(value, cell_data, layout = "fixed") {
 }
 
 
-rtf_rows <- function(value) {
+rtf_rows <- function(value, page_break_before = isTRUE(value$properties$opts_word$page_break_before)) {
   # prepare cells formatting properties and add span information
   cell_attributes <- information_data_cell(value)
   span_data <- fortify_span(value)
@@ -212,21 +212,45 @@ rtf_rows <- function(value) {
     cells$content_rtf,
     "\\row\\pard\n"
   )
+  if (isTRUE(page_break_before) && length(rows)) {
+    rows[1] <- sub("\\pard", "\\pard\\pagebb", rows[1], fixed = TRUE)
+  }
 
   paste0(paste0(rows, collapse = ""), "\\vertalt")
 }
 
 #' @export
 to_rtf.flextable <- function(x, topcaption = TRUE, ...) {
-  tab_str <- rtf_rows(x)
+  page_break <- isTRUE(x$properties$opts_word$page_break_before)
+  # the page break is on the caption when it is above the table
+  caption_break <- page_break && topcaption && has_caption(x)
+  tab_str <- rtf_rows(x, page_break_before = page_break && !caption_break)
   if (has_caption(x)) {
     if (topcaption) {
-      tab_str <- paste0(caption_default_rtf(x), "\n\n", tab_str)
+      tab_str <- paste0(
+        caption_default_rtf(x, page_break_before = caption_break),
+        "\n\n",
+        tab_str
+      )
     } else {
       tab_str <- paste0(tab_str, "\n\n", caption_default_rtf(x))
     }
   }
+  if (page_break) {
+    tab_str <- paste0(to_rtf(page_break_separator()), "\n", tab_str)
+  }
   tab_str
+}
+
+# An empty paragraph that takes no room (hidden paragraph mark of 1 point),
+# added before a table that starts a new page: 'Word' needs a paragraph
+# between two tables, and a visible one would leave a blank page after a
+# table that fills its page.
+page_break_separator <- function() {
+  fpar(
+    fp_mark = fp_text_lite(hidden = TRUE, font.size = 1),
+    fp_p = fp_par_lite(padding.top = 0, padding.bottom = 0, line_spacing = 1)
+  )
 }
 
 #' @export
