@@ -481,3 +481,110 @@ test_that("split_columns warns for a column wider than the page", {
     split_to_pages(ft, max_width = 3, rep_cols = "a", oversized = "keep")
   )
 })
+
+# three visits of three columns, under a header row that merges them all
+visits_ft <- function() {
+  wide <- data.frame(
+    id = sprintf("S%02d", 1:3),
+    matrix(1:27, 3, 9, dimnames = list(NULL, sprintf("V%d", 1:9)))
+  )
+  ft <- flextable(wide)
+  ft <- add_header_row(
+    ft,
+    values = c("", "Visit 1", "Visit 2", "Visit 3"),
+    colwidths = c(1, 3, 3, 3)
+  )
+  ft <- add_header_row(ft, values = c("", "Treatment"), colwidths = c(1, 9))
+  width(ft, width = 0.8)
+}
+page_keys <- function(pages) lapply(pages, `[[`, "col_keys")
+
+test_that("split_columns keeps the groups of the header together", {
+  ft <- visits_ft()
+  pages <- split_columns(ft, max_width = 0.8 * 5, rep_cols = "id", group = "header")
+  expect_identical(
+    page_keys(pages),
+    list(
+      c("id", "V1", "V2", "V3"),
+      c("id", "V4", "V5", "V6"),
+      c("id", "V7", "V8", "V9")
+    )
+  )
+  # "Treatment", over all the columns, is cut on each page
+  expect_equal(pages[[2]]$header$spans$rows[1, ], c(1, 3, 0, 0))
+  # without groups, the visits are cut
+  expect_identical(
+    page_keys(split_columns(ft, max_width = 0.8 * 5, rep_cols = "id"))[[1]],
+    c("id", "V1", "V2", "V3", "V4")
+  )
+  # the same groups given by their first columns, by name or by position
+  starts <- split_columns(
+    ft,
+    max_width = 0.8 * 5,
+    rep_cols = "id",
+    group = c("V1", "V4", "V7")
+  )
+  expect_identical(page_keys(starts), page_keys(pages))
+  expect_identical(
+    page_keys(split_columns(ft, max_width = 0.8 * 5, rep_cols = "id", group = c(2, 5, 8))),
+    page_keys(pages)
+  )
+  # through split_to_pages()
+  expect_identical(
+    page_keys(split_to_pages(ft, max_width = 0.8 * 5, rep_cols = "id", group_cols = "header")),
+    page_keys(pages)
+  )
+  expect_error(split_columns(ft, max_width = 4, group = "V10"), "unknown column")
+  expect_error(split_columns(ft, max_width = 4, group = 11), "between 1 and 10")
+})
+
+test_that("split_columns warns for groups of columns wider than the page, or cuts them", {
+  ft <- visits_ft()
+  # room for two columns next to id: each visit is too wide
+  expect_warning(
+    pages <- split_columns(ft, max_width = 0.8 * 3, rep_cols = "id", group = "header"),
+    "columns V1 to V3, 2.40 in for 1.60 in; columns V4 to V6"
+  )
+  expect_length(pages, 3L)
+  expect_no_warning(
+    pages <- split_columns(
+      ft,
+      max_width = 0.8 * 3,
+      rep_cols = "id",
+      group = "header",
+      oversized = "split"
+    )
+  )
+  widths <- vapply(pages, function(p) sum(dim(p)$widths), 1)
+  expect_true(all(widths <= 0.8 * 3 + 1e-9))
+})
+
+test_that("a group too large is cut along the groups of the next level", {
+  # two arms of two visits of two columns
+  dat <- data.frame(id = "S01", matrix(1:8, 1, 8, dimnames = list(NULL, sprintf("V%d", 1:8))))
+  ft <- flextable(dat)
+  ft <- add_header_row(
+    ft,
+    values = c("", sprintf("Visit %d", 1:4)),
+    colwidths = c(1, 2, 2, 2, 2)
+  )
+  ft <- add_header_row(ft, values = c("", "Arm A", "Arm B"), colwidths = c(1, 4, 4))
+  ft <- width(ft, width = 1)
+  # an arm (4 in) does not fit next to id (3 in left), a visit does
+  pages <- split_columns(
+    ft,
+    max_width = 4,
+    rep_cols = "id",
+    group = "header",
+    oversized = "split"
+  )
+  expect_identical(
+    page_keys(pages),
+    list(
+      c("id", "V1", "V2"),
+      c("id", "V3", "V4"),
+      c("id", "V5", "V6"),
+      c("id", "V7", "V8")
+    )
+  )
+})

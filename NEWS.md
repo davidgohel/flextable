@@ -8,6 +8,12 @@ wider than the page): by default they are kept whole and a single warning
 names them, `"keep"` keeps them silently, `"split"` cuts the groups of rows
 between their rows. They passed in silence, and the pages were higher or
 wider than asked.
+- `split_columns()` gains `group` (and `split_to_pages()` gains
+`group_cols`): groups of columns kept together on a page, given by their
+first columns or read in the merged cells of the header with `"header"`.
+The groups of the header are nested, one level per header row: with
+`oversized = "split"`, a group too wide is cut along the groups of the
+next header row, then between its columns.
 - `split_rows()` and `split_to_pages()`: `max_height` can be two values, the
 height of the first page then of the next ones, for a first page that shares
 its space with a title.

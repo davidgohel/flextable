@@ -11,6 +11,7 @@ split_to_pages(
   rep_cols = NULL,
   group = integer(0),
   unit = "in",
+  group_cols = integer(0),
   oversized = NULL
 )
 }
@@ -35,6 +36,10 @@ group, or \code{"keep_with_next"}, see \code{\link[=split_rows]{split_rows()}}. 
 
 \item{unit}{Unit for \code{max_width} and \code{max_height}, one of
 \code{"in"}, \code{"cm"}, \code{"mm"}.}
+
+\item{group_cols}{Groups of columns kept together on a page: the
+columns that start a group, or \code{"header"}, see \code{\link[=split_columns]{split_columns()}}.
+Default is \code{integer(0)}.}
 
 \item{oversized}{What to do with a group of rows higher than the page,
 or a column wider than the page, see \code{\link[=split_rows]{split_rows()}} and

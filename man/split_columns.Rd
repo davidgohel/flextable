@@ -4,7 +4,14 @@
 \alias{split_columns}
 \title{Split a flextable into pages by columns}
 \usage{
-split_columns(x, max_width, rep_cols = NULL, unit = "in", oversized = NULL)
+split_columns(
+  x,
+  max_width,
+  rep_cols = NULL,
+  unit = "in",
+  group = integer(0),
+  oversized = NULL
+)
 }
 \arguments{
 \item{x}{a 'flextable' object, see \link{flextable-package} to learn how to create
@@ -19,10 +26,21 @@ the beginning of each page in the order specified.}
 
 \item{unit}{Unit for \code{max_width}, one of \code{"in"}, \code{"cm"}, \code{"mm"}.}
 
-\item{oversized}{What to do with a column wider than the page: \code{NULL}
-(default) keeps it on its own page, wider than \code{max_width}, and warns;
-\code{"keep"} does the same without warning; \code{"split"} cannot cut a column
-and warns, as \code{NULL}. Make such a column narrower with \code{\link[=width]{width()}}.}
+\item{group}{Groups of columns kept together on a page. \code{integer(0)}
+(default) means no groups. The columns that start a group, as names or
+positions, or \code{"header"} to read the groups in the merged cells of the
+header: the columns under a merged cell are kept together. The groups
+of the header are nested, one level per header row; a header row that
+merges all the columns does not make a group. The repeated columns
+(\code{rep_cols}) are not part of the groups.}
+
+\item{oversized}{What to do with a group of columns wider than the page:
+\code{NULL} (default) keeps it whole on its own page, wider than
+\code{max_width}, and warns once for all such groups; \code{"keep"} does the same
+without warning; \code{"split"} cuts these groups along the groups of the
+next header row, then between their columns. A single column wider
+than the page cannot be cut: it is kept and a warning is given, except
+with \code{"keep"}; make it narrower with \code{\link[=width]{width()}}.}
 }
 \value{
 A list of flextable objects. If no splitting is needed, a
@@ -43,6 +61,15 @@ its content is shown on both sides.
 ft <- flextable(head(mtcars))
 ft_pages <- split_columns(ft, max_width = 5)
 length(ft_pages)
+
+# keep the columns of a merged header together
+ft <- add_header_row(
+  ft,
+  values = c("", "Engine", "Performance", "Drivetrain"),
+  colwidths = c(1, 3, 3, 4)
+)
+ft_pages <- split_columns(ft, max_width = 5, group = "header")
+lapply(ft_pages, function(x) x$col_keys)
 }
 \seealso{
 Other row and column operations:

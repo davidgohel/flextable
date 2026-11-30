@@ -17,10 +17,20 @@
 #'   `NULL` (default) means no repetition. Repeated columns appear at
 #'   the beginning of each page in the order specified.
 #' @param unit Unit for `max_width`, one of `"in"`, `"cm"`, `"mm"`.
-#' @param oversized What to do with a column wider than the page: `NULL`
-#'   (default) keeps it on its own page, wider than `max_width`, and warns;
-#'   `"keep"` does the same without warning; `"split"` cannot cut a column
-#'   and warns, as `NULL`. Make such a column narrower with [width()].
+#' @param group Groups of columns kept together on a page. `integer(0)`
+#'   (default) means no groups. The columns that start a group, as names or
+#'   positions, or `"header"` to read the groups in the merged cells of the
+#'   header: the columns under a merged cell are kept together. The groups
+#'   of the header are nested, one level per header row; a header row that
+#'   merges all the columns does not make a group. The repeated columns
+#'   (`rep_cols`) are not part of the groups.
+#' @param oversized What to do with a group of columns wider than the page:
+#'   `NULL` (default) keeps it whole on its own page, wider than
+#'   `max_width`, and warns once for all such groups; `"keep"` does the same
+#'   without warning; `"split"` cuts these groups along the groups of the
+#'   next header row, then between their columns. A single column wider
+#'   than the page cannot be cut: it is kept and a warning is given, except
+#'   with `"keep"`; make it narrower with [width()].
 #' @return A list of flextable objects. If no splitting is needed, a
 #' single-element list is returned.
 #' @family table_structure
@@ -28,12 +38,22 @@
 #' ft <- flextable(head(mtcars))
 #' ft_pages <- split_columns(ft, max_width = 5)
 #' length(ft_pages)
+#'
+#' # keep the columns of a merged header together
+#' ft <- add_header_row(
+#'   ft,
+#'   values = c("", "Engine", "Performance", "Drivetrain"),
+#'   colwidths = c(1, 3, 3, 4)
+#' )
+#' ft_pages <- split_columns(ft, max_width = 5, group = "header")
+#' lapply(ft_pages, function(x) x$col_keys)
 #' @export
 split_columns <- function(
   x,
   max_width,
   rep_cols = NULL,
   unit = "in",
+  group = integer(0),
   oversized = NULL
 ) {
   oversized <- check_oversized(oversized)
@@ -76,7 +96,7 @@ split_columns <- function(
 
   packed <- pack_pages(
     sizes = data_widths,
-    group_ids = seq_along(data_keys),
+    levels = column_group_levels(x, group, data_keys),
     available = available,
     oversized = oversized
   )
@@ -130,12 +150,7 @@ split_columns <- function(
 # the first cell of a cut merge, the position of the cell that started the
 # merge: its content has to be shown there.
 cut_spans <- function(spans, kept_at) {
-  head <- seq_along(spans)
-  for (k in seq_along(spans)[-1L]) {
-    if (spans[k] == 0L) {
-      head[k] <- head[k - 1L]
-    }
-  }
+  head <- span_heads(spans)
   n <- length(kept_at)
   new_spans <- integer(n)
   from <- rep(NA_integer_, n)
@@ -356,7 +371,7 @@ split_rows <- function(
 
   packed <- pack_pages(
     sizes = body_heights,
-    group_ids = group_ids,
+    levels = list(group_ids),
     available = available,
     oversized = oversized
   )
@@ -409,6 +424,9 @@ split_rows <- function(
 #' @param group Integer vector of body row indices that start a new
 #'   group, or `"keep_with_next"`, see [split_rows()]. Default is
 #'   `integer(0)`.
+#' @param group_cols Groups of columns kept together on a page: the
+#'   columns that start a group, or `"header"`, see [split_columns()].
+#'   Default is `integer(0)`.
 #' @param unit Unit for `max_width` and `max_height`, one of
 #'   `"in"`, `"cm"`, `"mm"`.
 #' @param oversized What to do with a group of rows higher than the page,
@@ -427,6 +445,7 @@ split_to_pages <- function(
   rep_cols = NULL,
   group = integer(0),
   unit = "in",
+  group_cols = integer(0),
   oversized = NULL
 ) {
   ft_list <- list(x)
@@ -449,6 +468,7 @@ split_to_pages <- function(
         max_width = max_width,
         rep_cols = rep_cols,
         unit = unit,
+        group = group_cols,
         oversized = oversized
       ),
       recursive = FALSE
@@ -483,23 +503,30 @@ check_oversized <- function(oversized) {
 }
 
 # Pack the units of a table (rows or columns, of sizes `sizes`) into pages,
-# without cutting the groups given by `group_ids`. `available` is the room
-# of the first page, then of the next ones (one or two values). A group
-# larger than an empty page is kept whole on its own page, or cut between
-# its units when `oversized` is "split". Returns the pages (unit indices),
-# the groups larger than a page and the units larger than a page that
-# could not be cut.
-pack_pages <- function(sizes, group_ids, available, oversized = NULL) {
+# without cutting the groups. `levels` lists the groups from the largest to
+# the smallest, each a vector of group ids, one per unit, nested in the
+# groups of the level before; the units themselves are the last level.
+# `available` is the room of the first page, then of the next ones (one or
+# two values). A group larger than an empty page is kept whole on its own
+# page, or, when `oversized` is "split", cut along the groups of the next
+# level. Returns the pages (unit indices) and the groups larger than a page
+# that were kept whole.
+pack_pages <- function(sizes, levels, available, oversized = NULL) {
+  levels <- c(levels, list(seq_along(sizes)))
   room <- function(page) available[[min(page, length(available))]]
   pages <- list()
   current <- integer(0)
   current_size <- 0
+  too_large <- list()
   close_page <- function() {
     pages[[length(pages) + 1L]] <<- current
     current <<- integer(0)
     current_size <<- 0
   }
-  # add units to the current page, a new page when they do not fit
+  # the room of an empty page for a group that does not fit the current one
+  start_room <- function() {
+    room(length(pages) + if (length(current) > 0L) 2L else 1L)
+  }
   place <- function(units, size) {
     if (length(current) > 0L && current_size + size > room(length(pages) + 1L)) {
       close_page()
@@ -507,48 +534,43 @@ pack_pages <- function(sizes, group_ids, available, oversized = NULL) {
     current <<- c(current, units)
     current_size <<- current_size + size
   }
-  too_large <- list()
-  uncut <- list()
-  for (g in unique(group_ids)) {
-    units <- which(group_ids == g)
+  place_group <- function(units, level) {
     size <- sum(sizes[units])
-    # the room of the page the group starts on, empty
-    start_page <- length(pages) + if (length(current) > 0L) 2L else 1L
-    if (size <= room(start_page)) {
+    if (size <= start_room()) {
       place(units, size)
-      next
+      return(invisible())
     }
-    can_cut <- identical(oversized, "split") && length(units) > 1L
-    if (!identical(oversized, "keep") && !can_cut) {
-      too_large[[length(too_large) + 1L]] <- list(
+    can_cut <- identical(oversized, "split") && level < length(levels)
+    if (can_cut) {
+      sub_ids <- levels[[level + 1L]][units]
+      can_cut <- length(unique(sub_ids)) > 1L
+    }
+    if (can_cut) {
+      for (g in unique(sub_ids)) {
+        place_group(units[sub_ids == g], level + 1L)
+      }
+      return(invisible())
+    }
+    if (!identical(oversized, "keep")) {
+      too_large[[length(too_large) + 1L]] <<- list(
         units = units,
         size = size,
-        room = room(start_page)
+        room = start_room()
       )
     }
-    if (!can_cut) {
-      if (length(current) > 0L) {
-        close_page()
-      }
-      place(units, size)
-      next
+    if (length(current) > 0L) {
+      close_page()
     }
-    for (u in units) {
-      unit_room <- room(length(pages) + if (length(current) > 0L) 2L else 1L)
-      if (sizes[u] > unit_room) {
-        uncut[[length(uncut) + 1L]] <- list(
-          units = u,
-          size = sizes[u],
-          room = unit_room
-        )
-      }
-      place(u, sizes[u])
-    }
+    place(units, size)
+    invisible()
+  }
+  for (g in unique(levels[[1L]])) {
+    place_group(which(levels[[1L]] == g), 1L)
   }
   if (length(current) > 0L) {
     close_page()
   }
-  list(pages = pages, too_large = c(too_large, uncut))
+  list(pages = pages, too_large = too_large)
 }
 
 # One warning for all the groups larger than a page.
@@ -595,4 +617,75 @@ warn_oversized <- function(
 
 toupper_first <- function(x) {
   paste0(toupper(substr(x, 1L, 1L)), substr(x, 2L, nchar(x)))
+}
+
+# For each cell of a row of spans (or a column), the position of the cell
+# that starts its merge.
+span_heads <- function(spans) {
+  head <- seq_along(spans)
+  for (k in seq_along(spans)[-1L]) {
+    if (spans[k] == 0L) {
+      head[k] <- head[k - 1L]
+    }
+  }
+  head
+}
+
+# The levels of groups of the columns `data_keys`, for pack_pages(): from
+# the columns that start a group, or from the merged cells of the header,
+# one level per header row, each nested in the level before.
+column_group_levels <- function(x, group, data_keys) {
+  all_keys <- x$col_keys
+  if (length(group) < 1L || length(data_keys) < 1L) {
+    return(list())
+  }
+  if (identical(group, "header")) {
+    if (nrow_part(x, "header") < 1L) {
+      return(list())
+    }
+    spans <- x$header$spans$rows
+    at <- match(data_keys, all_keys)
+    levels <- list()
+    previous <- rep(1L, length(at))
+    for (r in seq_len(nrow(spans))) {
+      ids <- paste(previous, span_heads(spans[r, ])[at])
+      refined <- match(ids, unique(ids))
+      # a row that adds no group (or merges all the columns) adds no level
+      if (length(unique(refined)) > length(unique(previous))) {
+        levels[[length(levels) + 1L]] <- refined
+        previous <- refined
+      }
+    }
+    return(levels)
+  }
+  if (is.character(group)) {
+    unknown <- setdiff(group, all_keys)
+    if (length(unknown) > 0L) {
+      stop(
+        "group: unknown column(s) ",
+        paste0("`", unknown, "`", collapse = ", "),
+        ".",
+        call. = FALSE
+      )
+    }
+    start_keys <- group
+  } else if (is.numeric(group)) {
+    if (any(group < 1L | group > length(all_keys))) {
+      stop(
+        "group indices must be between 1 and ",
+        length(all_keys),
+        ".",
+        call. = FALSE
+      )
+    }
+    start_keys <- all_keys[group]
+  } else {
+    stop(
+      "group must be column names, column positions or \"header\".",
+      call. = FALSE
+    )
+  }
+  starts <- data_keys %in% start_keys
+  starts[1L] <- TRUE
+  list(cumsum(starts))
 }
