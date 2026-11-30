@@ -1,5 +1,17 @@
 # flextable 0.10.6
 
+## new features
+
+- `split_rows()`, `split_columns()` and `split_to_pages()` gain an argument
+`oversized` for the groups of rows higher than the page (and the columns
+wider than the page): by default they are kept whole and a single warning
+names them, `"keep"` keeps them silently, `"split"` cuts the groups of rows
+between their rows. They passed in silence, and the pages were higher or
+wider than asked.
+- `split_rows()` and `split_to_pages()`: `max_height` can be two values, the
+height of the first page then of the next ones, for a first page that shares
+its space with a title.
+
 ## changes
 
 - Typst: lines have the height of a line in Word, the line height of the

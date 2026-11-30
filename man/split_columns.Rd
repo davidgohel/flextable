@@ -4,7 +4,7 @@
 \alias{split_columns}
 \title{Split a flextable into pages by columns}
 \usage{
-split_columns(x, max_width, rep_cols = NULL, unit = "in")
+split_columns(x, max_width, rep_cols = NULL, unit = "in", oversized = NULL)
 }
 \arguments{
 \item{x}{a 'flextable' object, see \link{flextable-package} to learn how to create
@@ -18,6 +18,11 @@ vector of column names or an integer vector of column positions.
 the beginning of each page in the order specified.}
 
 \item{unit}{Unit for \code{max_width}, one of \code{"in"}, \code{"cm"}, \code{"mm"}.}
+
+\item{oversized}{What to do with a column wider than the page: \code{NULL}
+(default) keeps it on its own page, wider than \code{max_width}, and warns;
+\code{"keep"} does the same without warning; \code{"split"} cannot cut a column
+and warns, as \code{NULL}. Make such a column narrower with \code{\link[=width]{width()}}.}
 }
 \value{
 A list of flextable objects. If no splitting is needed, a

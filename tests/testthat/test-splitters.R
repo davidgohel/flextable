@@ -91,8 +91,12 @@ test_that("split_rows splits tall table", {
 
 test_that("split_rows keeps group together", {
   ft <- flextable(iris)
-  # groups start at rows 1, 51, 101
-  pages <- split_rows(ft, max_height = 3, group = c(1L, 51L, 101L))
+  # groups start at rows 1, 51, 101, all higher than the page: kept whole
+  expect_warning(
+    pages <- split_rows(ft, max_height = 3, group = c(1L, 51L, 101L)),
+    "rows 1 to 50"
+  )
+  expect_length(pages, 3L)
   # each page should only contain rows from contiguous groups
   total_rows <- sum(sapply(pages, nrow_part, part = "body"))
   expect_equal(total_rows, 150)
@@ -228,14 +232,14 @@ test_that("split_rows reads the groups of paginate()", {
   dat <- iris[c(1:4, 51:54, 101:104), ]
   ft <- paginate(flextable(dat), group = "Species", group_def = "rle")
   expect_identical(flextable:::keep_with_next_starts(ft), c(1L, 5L, 9L))
-  pages <- split_rows(ft, max_height = 2.2, group = "keep_with_next")
+  pages <- split_rows(ft, max_height = 2.6, group = "keep_with_next")
   species <- lapply(pages, function(p) unique(as.character(p$body$dataset$Species)))
   # each species on one page, none split
   expect_true(all(lengths(species) == 1L))
   expect_setequal(unlist(species), c("setosa", "versicolor", "virginica"))
   # the same through split_to_pages()
   expect_length(
-    split_to_pages(ft, max_height = 2.2, group = "keep_with_next"),
+    split_to_pages(ft, max_height = 2.6, group = "keep_with_next"),
     length(pages)
   )
   expect_error(split_rows(ft, max_height = 2, group = "rows"), "keep_with_next")
@@ -395,4 +399,85 @@ test_that("split_rows keeps the vertical merges, cut by the page", {
   for (p in pages) {
     expect_equal(p$body$spans$rows, matrix(1, nrow = 4, ncol = 2))
   }
+})
+
+# a table of two groups of rows: one of 31 rows, one of 4
+two_groups_ft <- function() {
+  dat <- data.frame(
+    term = c("Block A", sprintf("term %d", 1:30), "Block B", sprintf("term %d", 1:3)),
+    n = 1
+  )
+  ft <- width(flextable(dat), width = 2)
+  paginate(ft, init = FALSE, hdr_ftr = TRUE, group = c(1L, 32L), group_def = "starts")
+}
+page_heights <- function(pages) {
+  vapply(pages, function(p) sum(flextable:::wrapped_row_heights(p)), 1)
+}
+
+test_that("split_rows warns once for the groups higher than the page", {
+  ft <- two_groups_ft()
+  expect_warning(
+    pages <- split_rows(ft, max_height = 3, group = "keep_with_next"),
+    "Rows too high for the page, kept whole: rows 1 to 31"
+  )
+  # the group is kept whole, on its own page
+  expect_length(pages, 2L)
+  expect_identical(nrow_part(pages[[1]], "body"), 31L)
+  # "keep": the same pages, no warning
+  expect_no_warning(
+    kept <- split_rows(ft, max_height = 3, group = "keep_with_next", oversized = "keep")
+  )
+  expect_identical(lengths(lapply(kept, `[[`, "body")), lengths(lapply(pages, `[[`, "body")))
+  expect_error(split_rows(ft, max_height = 3, oversized = "cut"), "oversized")
+})
+
+test_that("split_rows cuts the groups higher than the page with oversized = 'split'", {
+  ft <- two_groups_ft()
+  expect_no_warning(
+    pages <- split_rows(ft, max_height = 3, group = "keep_with_next", oversized = "split")
+  )
+  expect_gt(length(pages), 2L)
+  expect_true(all(page_heights(pages) <= 3))
+  # the other group is kept whole, on the last page
+  last <- pages[[length(pages)]]
+  expect_identical(last$body$dataset$term, c("Block B", sprintf("term %d", 1:3)))
+  # a row higher than the page cannot be cut: kept, with a warning
+  ft <- flextable(data.frame(x = c("a", paste(rep("word", 400), collapse = " "), "b")))
+  ft <- width(ft, width = 1)
+  expect_warning(
+    split_rows(ft, max_height = 2, oversized = "split"),
+    "row 2"
+  )
+  expect_no_warning(split_rows(ft, max_height = 2, oversized = "keep"))
+})
+
+test_that("split_rows takes the height of the first page, then of the next ones", {
+  ft <- flextable(iris)
+  pages <- split_rows(ft, max_height = c(2, 4))
+  heights <- page_heights(pages)
+  expect_lte(heights[1], 2)
+  expect_true(all(heights[-1] <= 4))
+  # the first page holds fewer rows than the next ones
+  expect_lt(nrow_part(pages[[1]], "body"), nrow_part(pages[[2]], "body"))
+  # the same through split_to_pages()
+  expect_identical(
+    length(split_to_pages(ft, max_height = c(2, 4))),
+    length(pages)
+  )
+  expect_error(split_rows(ft, max_height = c(2, 3, 4)), "one or two numbers")
+})
+
+test_that("split_columns warns for a column wider than the page", {
+  ft <- flextable(data.frame(a = "x", b = "y", c = 1))
+  ft <- width(ft, j = "b", width = 5)
+  expect_warning(
+    pages <- split_columns(ft, max_width = 3, rep_cols = "a"),
+    "Columns too wide for the page after the repeated columns, kept whole: column b"
+  )
+  expect_length(pages, 2L)
+  expect_no_warning(split_columns(ft, max_width = 3, rep_cols = "a", oversized = "keep"))
+  # through split_to_pages()
+  expect_no_warning(
+    split_to_pages(ft, max_width = 3, rep_cols = "a", oversized = "keep")
+  )
 })

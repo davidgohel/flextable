@@ -4,14 +4,16 @@
 \alias{split_rows}
 \title{Split a flextable into pages by rows}
 \usage{
-split_rows(x, max_height, group = integer(0), unit = "in")
+split_rows(x, max_height, group = integer(0), unit = "in", oversized = NULL)
 }
 \arguments{
 \item{x}{a 'flextable' object, see \link{flextable-package} to learn how to create
 'flextable' object.}
 
 \item{max_height}{Maximum height for each page, including
-header and footer (in inches by default).}
+header and footer (in inches by default). Two values give the height of
+the first page, then of the next ones: the first page often shares its
+space with a title.}
 
 \item{group}{Integer vector of body row indices that start a new group.
 Rows belonging to the same group are kept together on a single page.
@@ -21,6 +23,13 @@ next one, by \code{\link[=paginate]{paginate()}} or \code{\link[=keep_with_next]
 next row, as in 'Word'.}
 
 \item{unit}{Unit for \code{max_height}, one of \code{"in"}, \code{"cm"}, \code{"mm"}.}
+
+\item{oversized}{What to do with a group of rows higher than the page:
+\code{NULL} (default) keeps it on its own page, higher than \code{max_height},
+and warns once for all such groups; \code{"keep"} does the same without
+warning; \code{"split"} cuts these groups between their rows, the other
+groups being kept whole. A single row higher than the page cannot be
+cut: it is kept and a warning is given, except with \code{"keep"}.}
 }
 \value{
 A list of flextable objects. If no splitting is needed, a

@@ -17,6 +17,10 @@
 #'   `NULL` (default) means no repetition. Repeated columns appear at
 #'   the beginning of each page in the order specified.
 #' @param unit Unit for `max_width`, one of `"in"`, `"cm"`, `"mm"`.
+#' @param oversized What to do with a column wider than the page: `NULL`
+#'   (default) keeps it on its own page, wider than `max_width`, and warns;
+#'   `"keep"` does the same without warning; `"split"` cannot cut a column
+#'   and warns, as `NULL`. Make such a column narrower with [width()].
 #' @return A list of flextable objects. If no splitting is needed, a
 #' single-element list is returned.
 #' @family table_structure
@@ -25,7 +29,14 @@
 #' ft_pages <- split_columns(ft, max_width = 5)
 #' length(ft_pages)
 #' @export
-split_columns <- function(x, max_width, rep_cols = NULL, unit = "in") {
+split_columns <- function(
+  x,
+  max_width,
+  rep_cols = NULL,
+  unit = "in",
+  oversized = NULL
+) {
+  oversized <- check_oversized(oversized)
   max_width <- convin(unit = unit, x = max_width)
   all_keys <- x$col_keys
 
@@ -63,22 +74,21 @@ split_columns <- function(x, max_width, rep_cols = NULL, unit = "in") {
     return(list(x))
   }
 
-  # greedy packing
-  pages <- list()
-  current <- integer(0)
-  current_sum <- 0
-  for (k in seq_along(data_keys)) {
-    if (current_sum + data_widths[k] > available && length(current) > 0L) {
-      pages <- c(pages, list(current))
-      current <- integer(0)
-      current_sum <- 0
-    }
-    current <- c(current, k)
-    current_sum <- current_sum + data_widths[k]
-  }
-  if (length(current) > 0L) {
-    pages <- c(pages, list(current))
-  }
+  packed <- pack_pages(
+    sizes = data_widths,
+    group_ids = seq_along(data_keys),
+    available = available,
+    oversized = oversized
+  )
+  warn_oversized(
+    packed,
+    labels = data_keys,
+    what = "column",
+    dimension = "wide",
+    unit = unit,
+    available_note = if (length(rep_keys)) " after the repeated columns" else ""
+  )
+  pages <- packed$pages
 
   if (length(pages) <= 1L) {
     return(list(x))
@@ -255,7 +265,9 @@ valid_row_spans <- function(spans) {
 #'
 #' @template params_x
 #' @param max_height Maximum height for each page, including
-#' header and footer (in inches by default).
+#' header and footer (in inches by default). Two values give the height of
+#' the first page, then of the next ones: the first page often shares its
+#' space with a title.
 #' @param group Integer vector of body row indices that start a new group.
 #' Rows belonging to the same group are kept together on a single page.
 #' Default is `integer(0)` (no grouping, every row is independent).
@@ -263,6 +275,12 @@ valid_row_spans <- function(spans) {
 #' next one, by [paginate()] or [keep_with_next()], is in the group of the
 #' next row, as in 'Word'.
 #' @param unit Unit for `max_height`, one of `"in"`, `"cm"`, `"mm"`.
+#' @param oversized What to do with a group of rows higher than the page:
+#'   `NULL` (default) keeps it on its own page, higher than `max_height`,
+#'   and warns once for all such groups; `"keep"` does the same without
+#'   warning; `"split"` cuts these groups between their rows, the other
+#'   groups being kept whole. A single row higher than the page cannot be
+#'   cut: it is kept and a warning is given, except with `"keep"`.
 #' @return A list of flextable objects. If no splitting is needed, a
 #' single-element list is returned.
 #' @family table_structure
@@ -271,7 +289,21 @@ valid_row_spans <- function(spans) {
 #' ft_pages <- split_rows(ft, max_height = 3)
 #' length(ft_pages)
 #' @export
-split_rows <- function(x, max_height, group = integer(0), unit = "in") {
+split_rows <- function(
+  x,
+  max_height,
+  group = integer(0),
+  unit = "in",
+  oversized = NULL
+) {
+  oversized <- check_oversized(oversized)
+  if (
+    !is.numeric(max_height) ||
+      !length(max_height) %in% 1:2 ||
+      anyNA(max_height)
+  ) {
+    stop("max_height must be one or two numbers.", call. = FALSE)
+  }
   max_height <- convin(unit = unit, x = max_height)
   # heights with the text wrapped at the widths of the columns
   heights <- wrapped_row_heights(x)
@@ -286,9 +318,10 @@ split_rows <- function(x, max_height, group = integer(0), unit = "in") {
     ftr_height <- 0
   }
   body_heights <- heights[seq(n_hdr + 1L, n_hdr + n_body)]
+  # the room for the body on the first page, then on the next ones
   available <- max_height - hdr_height - ftr_height
 
-  if (available <= 0) {
+  if (any(available <= 0)) {
     warning(
       "max_height is too small to fit header and footer, no pagination performed."
     )
@@ -321,24 +354,20 @@ split_rows <- function(x, max_height, group = integer(0), unit = "in") {
     group_ids <- seq_len(n_body)
   }
 
-  # Greedy packing of groups into pages
-  pages <- list()
-  current <- integer(0)
-  current_height <- 0
-  for (g in unique(group_ids)) {
-    rows_in_group <- which(group_ids == g)
-    group_height <- sum(body_heights[rows_in_group])
-    if (current_height + group_height > available && length(current) > 0L) {
-      pages <- c(pages, list(current))
-      current <- integer(0)
-      current_height <- 0
-    }
-    current <- c(current, rows_in_group)
-    current_height <- current_height + group_height
-  }
-  if (length(current) > 0L) {
-    pages <- c(pages, list(current))
-  }
+  packed <- pack_pages(
+    sizes = body_heights,
+    group_ids = group_ids,
+    available = available,
+    oversized = oversized
+  )
+  warn_oversized(
+    packed,
+    labels = as.character(seq_len(n_body)),
+    what = "row",
+    dimension = "high",
+    unit = unit
+  )
+  pages <- packed$pages
 
   if (length(pages) <= 1L) {
     return(list(x))
@@ -372,7 +401,8 @@ split_rows <- function(x, max_height, group = integer(0), unit = "in") {
 #' @param max_width Maximum width per page (in inches by default).
 #'   `NULL` means no column splitting.
 #' @param max_height Maximum height per page, including header and
-#'   footer (in inches by default). `NULL` means no row splitting.
+#'   footer (in inches by default), or two values for the first page and
+#'   the next ones, see [split_rows()]. `NULL` means no row splitting.
 #' @param rep_cols Columns to repeat on every horizontal page. Can be
 #'   a character vector of column names, an integer vector of column
 #'   positions, or `NULL` (default, no repetition).
@@ -381,6 +411,9 @@ split_rows <- function(x, max_height, group = integer(0), unit = "in") {
 #'   `integer(0)`.
 #' @param unit Unit for `max_width` and `max_height`, one of
 #'   `"in"`, `"cm"`, `"mm"`.
+#' @param oversized What to do with a group of rows higher than the page,
+#'   or a column wider than the page, see [split_rows()] and
+#'   [split_columns()].
 #' @return A list of flextable objects.
 #' @family table_structure
 #' @examples
@@ -393,7 +426,8 @@ split_to_pages <- function(
   max_height = NULL,
   rep_cols = NULL,
   group = integer(0),
-  unit = "in"
+  unit = "in",
+  oversized = NULL
 ) {
   ft_list <- list(x)
 
@@ -402,7 +436,8 @@ split_to_pages <- function(
       x,
       max_height = max_height,
       group = group,
-      unit = unit
+      unit = unit,
+      oversized = oversized
     )
   }
 
@@ -413,7 +448,8 @@ split_to_pages <- function(
         split_columns,
         max_width = max_width,
         rep_cols = rep_cols,
-        unit = unit
+        unit = unit,
+        oversized = oversized
       ),
       recursive = FALSE
     )
@@ -433,4 +469,130 @@ keep_with_next_starts <- function(x) {
   kwn <- x$body$styles$pars$keep_with_next$data
   keep <- apply(kwn, 1, function(row) any(row %in% TRUE))
   c(1L, which(!keep[-n_body]) + 1L)
+}
+
+check_oversized <- function(oversized) {
+  if (is.null(oversized)) {
+    return(NULL)
+  }
+  if (!is.character(oversized) || length(oversized) != 1L ||
+    !oversized %in% c("keep", "split")) {
+    stop("oversized must be NULL, \"keep\" or \"split\".", call. = FALSE)
+  }
+  oversized
+}
+
+# Pack the units of a table (rows or columns, of sizes `sizes`) into pages,
+# without cutting the groups given by `group_ids`. `available` is the room
+# of the first page, then of the next ones (one or two values). A group
+# larger than an empty page is kept whole on its own page, or cut between
+# its units when `oversized` is "split". Returns the pages (unit indices),
+# the groups larger than a page and the units larger than a page that
+# could not be cut.
+pack_pages <- function(sizes, group_ids, available, oversized = NULL) {
+  room <- function(page) available[[min(page, length(available))]]
+  pages <- list()
+  current <- integer(0)
+  current_size <- 0
+  close_page <- function() {
+    pages[[length(pages) + 1L]] <<- current
+    current <<- integer(0)
+    current_size <<- 0
+  }
+  # add units to the current page, a new page when they do not fit
+  place <- function(units, size) {
+    if (length(current) > 0L && current_size + size > room(length(pages) + 1L)) {
+      close_page()
+    }
+    current <<- c(current, units)
+    current_size <<- current_size + size
+  }
+  too_large <- list()
+  uncut <- list()
+  for (g in unique(group_ids)) {
+    units <- which(group_ids == g)
+    size <- sum(sizes[units])
+    # the room of the page the group starts on, empty
+    start_page <- length(pages) + if (length(current) > 0L) 2L else 1L
+    if (size <= room(start_page)) {
+      place(units, size)
+      next
+    }
+    can_cut <- identical(oversized, "split") && length(units) > 1L
+    if (!identical(oversized, "keep") && !can_cut) {
+      too_large[[length(too_large) + 1L]] <- list(
+        units = units,
+        size = size,
+        room = room(start_page)
+      )
+    }
+    if (!can_cut) {
+      if (length(current) > 0L) {
+        close_page()
+      }
+      place(units, size)
+      next
+    }
+    for (u in units) {
+      unit_room <- room(length(pages) + if (length(current) > 0L) 2L else 1L)
+      if (sizes[u] > unit_room) {
+        uncut[[length(uncut) + 1L]] <- list(
+          units = u,
+          size = sizes[u],
+          room = unit_room
+        )
+      }
+      place(u, sizes[u])
+    }
+  }
+  if (length(current) > 0L) {
+    close_page()
+  }
+  list(pages = pages, too_large = c(too_large, uncut))
+}
+
+# One warning for all the groups larger than a page.
+warn_oversized <- function(
+  packed,
+  labels,
+  what,
+  dimension,
+  unit,
+  available_note = ""
+) {
+  items <- packed$too_large
+  if (length(items) < 1L) {
+    return(invisible())
+  }
+  fmt_size <- function(z) {
+    sprintf("%.2f %s", convmeters(unit = unit, x = z), unit)
+  }
+  desc <- vapply(items, function(it) {
+    u <- it$units
+    where <- if (length(u) > 1L) {
+      sprintf("%ss %s to %s", what, labels[u[1]], labels[u[length(u)]])
+    } else {
+      sprintf("%s %s", what, labels[u])
+    }
+    sprintf("%s, %s for %s", where, fmt_size(it$size), fmt_size(it$room))
+  }, "")
+  shown <- utils::head(desc, 5L)
+  if (length(desc) > 5L) {
+    shown <- c(shown, sprintf("and %d more", length(desc) - 5L))
+  }
+  warning(
+    sprintf(
+      "%ss too %s for the page%s, kept whole: %s.",
+      toupper_first(what),
+      dimension,
+      available_note,
+      paste(shown, collapse = "; ")
+    ),
+    call. = FALSE
+  )
+  invisible()
+}
+
+toupper_first <- function(x) {
+  paste0(toupper(substr(x, 1L, 1L)), substr(x, 2L, nchar(x)))
 }

@@ -10,7 +10,8 @@ split_to_pages(
   max_height = NULL,
   rep_cols = NULL,
   group = integer(0),
-  unit = "in"
+  unit = "in",
+  oversized = NULL
 )
 }
 \arguments{
@@ -21,7 +22,8 @@ split_to_pages(
 \code{NULL} means no column splitting.}
 
 \item{max_height}{Maximum height per page, including header and
-footer (in inches by default). \code{NULL} means no row splitting.}
+footer (in inches by default), or two values for the first page and
+the next ones, see \code{\link[=split_rows]{split_rows()}}. \code{NULL} means no row splitting.}
 
 \item{rep_cols}{Columns to repeat on every horizontal page. Can be
 a character vector of column names, an integer vector of column
@@ -33,6 +35,10 @@ group, or \code{"keep_with_next"}, see \code{\link[=split_rows]{split_rows()}}. 
 
 \item{unit}{Unit for \code{max_width} and \code{max_height}, one of
 \code{"in"}, \code{"cm"}, \code{"mm"}.}
+
+\item{oversized}{What to do with a group of rows higher than the page,
+or a column wider than the page, see \code{\link[=split_rows]{split_rows()}} and
+\code{\link[=split_columns]{split_columns()}}.}
 }
 \value{
 A list of flextable objects.
