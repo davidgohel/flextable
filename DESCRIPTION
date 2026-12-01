@@ -83,6 +83,8 @@ Suggests:
 VignetteBuilder: 
     knitr
 Config/roxygen2/version: 8.1.1
+Remotes:
+    davidgohel/officer
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
