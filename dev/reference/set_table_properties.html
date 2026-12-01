@@ -17,7 +17,7 @@ table width is used (as a percentage)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,6 +121,13 @@ activated when TRUE. It avoids page break within tables. This
 is handy for small tables, i.e. less than a page height.</p></li>
 <li><p>'repeat_headers': Word option 'Repeat as header row' is
 activated and associated to header rows when TRUE.</p></li>
+<li><p>'page_break_before': the table starts a new page, in Word and RTF,
+when TRUE ('Word' paragraph option 'Page break before' on its first
+row, or on its caption when the caption is above the table).
+<code><a href="body_add_flextable.html">body_add_flextable()</a></code> and <code><a href="https://davidgohel.github.io/officer/reference/rtf_add.html" class="external-link">rtf_add()</a></code> add before the table an empty
+hidden paragraph that takes no room, so that a table that fills its
+page leaves no blank page and two tables in a row are not joined. With
+'bookdown' and 'Quarto' captions, the page break stays on the table.</p></li>
 </ul></dd>
 
 

@@ -362,6 +362,8 @@ split long tables, keep_with_next to prevent orphan rows.
   : Split a flextable into pages by rows
 - [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   : Split a flextable into pages by columns
+- [`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md)
+  : Sizes of the groups of a table split into pages
 - [`keep_with_next()`](https://davidgohel.github.io/flextable/dev/reference/keep_with_next.md)
   : Set Word 'Keep with next' instructions
 

@@ -89,6 +89,17 @@ set_table_properties(
   - 'repeat_headers': Word option 'Repeat as header row' is activated
     and associated to header rows when TRUE.
 
+  - 'page_break_before': the table starts a new page, in Word and RTF,
+    when TRUE ('Word' paragraph option 'Page break before' on its first
+    row, or on its caption when the caption is above the table).
+    [`body_add_flextable()`](https://davidgohel.github.io/flextable/dev/reference/body_add_flextable.md)
+    and
+    [`rtf_add()`](https://davidgohel.github.io/officer/reference/rtf_add.html)
+    add before the table an empty hidden paragraph that takes no room,
+    so that a table that fills its page leaves no blank page and two
+    tables in a row are not joined. With 'bookdown' and 'Quarto'
+    captions, the page break stays on the table.
+
 - opts_pdf:
 
   PDF options as a list. Supported elements are:

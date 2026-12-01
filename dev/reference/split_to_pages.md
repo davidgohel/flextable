@@ -18,7 +18,9 @@ split_to_pages(
   max_height = NULL,
   rep_cols = NULL,
   group = integer(0),
-  unit = "in"
+  unit = "in",
+  group_cols = integer(0),
+  oversized = NULL
 )
 ```
 
@@ -38,7 +40,9 @@ split_to_pages(
 - max_height:
 
   Maximum height per page, including header and footer (in inches by
-  default). `NULL` means no row splitting.
+  default), or two values for the first page and the next ones, see
+  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md).
+  `NULL` means no row splitting.
 
 - rep_cols:
 
@@ -56,6 +60,21 @@ split_to_pages(
 - unit:
 
   Unit for `max_width` and `max_height`, one of `"in"`, `"cm"`, `"mm"`.
+
+- group_cols:
+
+  Groups of columns kept together on a page: the columns that start a
+  group, or `"header"`, see
+  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md).
+  Default is `integer(0)`.
+
+- oversized:
+
+  What to do with a group of rows higher than the page, or a column
+  wider than the page, see
+  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
+  and
+  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md).
 
 ## Value
 
@@ -80,7 +99,8 @@ Other row and column operations:
 [`set_header_footer_df`](https://davidgohel.github.io/flextable/dev/reference/set_header_footer_df.md),
 [`set_header_labels()`](https://davidgohel.github.io/flextable/dev/reference/set_header_labels.md),
 [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md),
-[`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
+[`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
+[`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md)
 
 ## Examples
 

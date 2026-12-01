@@ -2,6 +2,58 @@
 
 ## flextable 0.10.6
 
+### new features
+
+- [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
+  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  and
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
+  gain an argument `oversized` for the groups of rows higher than the
+  page (and the columns wider than the page): by default they are kept
+  whole and a single warning names them, `"keep"` keeps them silently,
+  `"split"` cuts the groups of rows between their rows. They passed in
+  silence, and the pages were higher or wider than asked.
+- [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  gains `group` (and
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
+  gains `group_cols`): groups of columns kept together on a page, given
+  by their first columns or read in the merged cells of the header with
+  `"header"`. The groups of the header are nested, one level per header
+  row: with `oversized = "split"`, a group too wide is cut along the
+  groups of the next header row, then between its columns.
+- A table can start a new page in ‘Word’ and RTF documents:
+  `set_table_properties(opts_word = list(page_break_before = TRUE))`
+  sets the ‘Word’ paragraph option “Page break before” on its first row,
+  or on its caption when the caption is above the table.
+  [`body_add_flextable()`](https://davidgohel.github.io/flextable/dev/reference/body_add_flextable.md)
+  and
+  [`rtf_add()`](https://davidgohel.github.io/officer/reference/rtf_add.html)
+  add before such a table an empty hidden paragraph that takes no room:
+  a table that fills its page leaves no blank page and two tables in a
+  row are not joined.
+  [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
+  and
+  [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
+  gain `page_break_before`: each table but the first (or its title)
+  starts a new page, for the pieces made by
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md).
+  Requires ‘officer’ 0.7.10.
+- New
+  [`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md):
+  the height of each group of rows, the width of each group of columns
+  and what is repeated on every page, measured as
+  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
+  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  and
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
+  measure them, to choose before splitting what to do with the groups
+  that do not fit.
+- [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
+  and
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md):
+  `max_height` can be two values, the height of the first page then of
+  the next ones, for a first page that shares its space with a title.
+
 ### changes
 
 - Typst: lines have the height of a line in Word, the line height of the
@@ -12,6 +64,20 @@
 
 ### issues
 
+- [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
+  and
+  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
+  on a table of one column: the pages had a body that was no longer a
+  data.frame, and could not be exported.
+  [`add_body_row()`](https://davidgohel.github.io/flextable/dev/reference/add_body_row.md)
+  failed on a table of one column.
+- [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  and
+  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
+  keep the merged cells: a merge was lost on every page as soon as one
+  merge of the part was cut. A merge cut by a page is now merged on each
+  page, its content shown on both sides (a header “Visit 2” over three
+  columns cut after the first one gives “Visit 2” on both pages).
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they
   were written `\textbackslash` and joined the letters after them into
   an undefined command (`\bar` gave `\textbackslashbar`), which stopped

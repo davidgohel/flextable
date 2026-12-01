@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.010</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,12 +34,27 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.6" id="flextable-0106">flextable 0.10.6<a class="anchor" aria-label="anchor" href="#flextable-0106"></a></h2>
 <div class="section level3">
+<h3 id="new-features-0-10-6">new features<a class="anchor" aria-label="anchor" href="#new-features-0-10-6"></a></h3>
+<ul><li>
+<code><a href="../reference/split_rows.html">split_rows()</a></code>, <code><a href="../reference/split_columns.html">split_columns()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> gain an argument <code>oversized</code> for the groups of rows higher than the page (and the columns wider than the page): by default they are kept whole and a single warning names them, <code>"keep"</code> keeps them silently, <code>"split"</code> cuts the groups of rows between their rows. They passed in silence, and the pages were higher or wider than asked.</li>
+<li>
+<code><a href="../reference/split_columns.html">split_columns()</a></code> gains <code>group</code> (and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> gains <code>group_cols</code>): groups of columns kept together on a page, given by their first columns or read in the merged cells of the header with <code>"header"</code>. The groups of the header are nested, one level per header row: with <code>oversized = "split"</code>, a group too wide is cut along the groups of the next header row, then between its columns.</li>
+<li>A table can start a new page in ‘Word’ and RTF documents: <code>set_table_properties(opts_word = list(page_break_before = TRUE))</code> sets the ‘Word’ paragraph option “Page break before” on its first row, or on its caption when the caption is above the table. <code><a href="../reference/body_add_flextable.html">body_add_flextable()</a></code> and <code><a href="https://davidgohel.github.io/officer/reference/rtf_add.html" class="external-link">rtf_add()</a></code> add before such a table an empty hidden paragraph that takes no room: a table that fills its page leaves no blank page and two tables in a row are not joined. <code><a href="../reference/save_as_docx.html">save_as_docx()</a></code> and <code><a href="../reference/save_as_rtf.html">save_as_rtf()</a></code> gain <code>page_break_before</code>: each table but the first (or its title) starts a new page, for the pieces made by <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code>. Requires ‘officer’ 0.7.10.</li>
+<li>New <code><a href="../reference/split_sizes.html">split_sizes()</a></code>: the height of each group of rows, the width of each group of columns and what is repeated on every page, measured as <code><a href="../reference/split_rows.html">split_rows()</a></code>, <code><a href="../reference/split_columns.html">split_columns()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> measure them, to choose before splitting what to do with the groups that do not fit.</li>
+<li>
+<code><a href="../reference/split_rows.html">split_rows()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code>: <code>max_height</code> can be two values, the height of the first page then of the next ones, for a first page that shares its space with a title.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="changes-0-10-6">changes<a class="anchor" aria-label="anchor" href="#changes-0-10-6"></a></h3>
 <ul><li>Typst: lines have the height of a line in Word, the line height of the font times the line spacing, as in the other outputs. Typst measured them from the cap height to the baseline, so that tables were lower than in Word, HTML or PDF; tables in Quarto documents rendered to Typst are now higher.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-10-6">issues<a class="anchor" aria-label="anchor" href="#issues-0-10-6"></a></h3>
-<ul><li>LaTeX: backslashes in the text are written <code>\textbackslash{}</code>; they were written <code>\textbackslash</code> and joined the letters after them into an undefined command (<code>\bar</code> gave <code>\textbackslashbar</code>), which stopped the compilation.</li>
+<ul><li>
+<code><a href="../reference/split_rows.html">split_rows()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> on a table of one column: the pages had a body that was no longer a data.frame, and could not be exported. <code><a href="../reference/add_body_row.html">add_body_row()</a></code> failed on a table of one column.</li>
+<li>
+<code><a href="../reference/split_columns.html">split_columns()</a></code> and <code><a href="../reference/split_rows.html">split_rows()</a></code> keep the merged cells: a merge was lost on every page as soon as one merge of the part was cut. A merge cut by a page is now merged on each page, its content shown on both sides (a header “Visit 2” over three columns cut after the first one gives “Visit 2” on both pages).</li>
+<li>LaTeX: backslashes in the text are written <code>\textbackslash{}</code>; they were written <code>\textbackslash</code> and joined the letters after them into an undefined command (<code>\bar</code> gave <code>\textbackslashbar</code>), which stopped the compilation.</li>
 <li>LaTeX: carets in the text are written <code>\textasciicircum{}</code>; they were preceded by <code>\\</code>, a line break.</li>
 <li>LaTeX: the caption repeated on each page of a long table no longer carries the bookdown label, which was defined several times.</li>
 <li>LaTeX: highlighted text has no margin around it anymore, and the height of the font whatever the letters, as in HTML and Word.</li>

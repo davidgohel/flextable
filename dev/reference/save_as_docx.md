@@ -5,7 +5,14 @@ sugar function to save flextable objects in an Word file.
 ## Usage
 
 ``` r
-save_as_docx(..., values = NULL, path, pr_section = NULL, align = "center")
+save_as_docx(
+  ...,
+  values = NULL,
+  path,
+  pr_section = NULL,
+  align = "center",
+  page_break_before = FALSE
+)
 ```
 
 ## Arguments
@@ -35,6 +42,13 @@ save_as_docx(..., values = NULL, path, pr_section = NULL, align = "center")
 - align:
 
   left, center (default) or right.
+
+- page_break_before:
+
+  if TRUE, each table but the first starts a new page; with titles, the
+  title starts the page and stays with its table. No blank page is left
+  after a table that fills its page. See `page_break_before` in
+  [`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md).
 
 ## Value
 

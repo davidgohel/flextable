@@ -17,10 +17,13 @@ The heights set with
 [`height()`](https://davidgohel.github.io/flextable/dev/reference/height.md)
 are not used.
 
+Vertically merged cells are kept: a merge cut by a page is merged on
+each page, and its content is shown on both sides.
+
 ## Usage
 
 ``` r
-split_rows(x, max_height, group = integer(0), unit = "in")
+split_rows(x, max_height, group = integer(0), unit = "in", oversized = NULL)
 ```
 
 ## Arguments
@@ -34,7 +37,8 @@ split_rows(x, max_height, group = integer(0), unit = "in")
 - max_height:
 
   Maximum height for each page, including header and footer (in inches
-  by default).
+  by default). Two values give the height of the first page, then of the
+  next ones: the first page often shares its space with a title.
 
 - group:
 
@@ -51,6 +55,15 @@ split_rows(x, max_height, group = integer(0), unit = "in")
 - unit:
 
   Unit for `max_height`, one of `"in"`, `"cm"`, `"mm"`.
+
+- oversized:
+
+  What to do with a group of rows higher than the page: `NULL` (default)
+  keeps it on its own page, higher than `max_height`, and warns once for
+  all such groups; `"keep"` does the same without warning; `"split"`
+  cuts these groups between their rows, the other groups being kept
+  whole. A single row higher than the page cannot be cut: it is kept and
+  a warning is given, except with `"keep"`.
 
 ## Value
 
@@ -83,6 +96,7 @@ Other row and column operations:
 [`set_header_footer_df`](https://davidgohel.github.io/flextable/dev/reference/set_header_footer_df.md),
 [`set_header_labels()`](https://davidgohel.github.io/flextable/dev/reference/set_header_labels.md),
 [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md),
+[`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md),
 [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
 
 ## Examples
