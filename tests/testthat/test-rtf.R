@@ -97,3 +97,22 @@ test_that("to_rtf handles table alignment", {
 })
 
 init_flextable_defaults()
+
+test_that("the text of a cell is escaped in RTF", {
+  # '\', '{' and '}' are the syntax of RTF: written as they were, a '{'
+  # made the file unreadable and a '}' dropped what followed it
+  dat <- data.frame(
+    code = c("AE-001", "AE-002"),
+    libelle = c("chemin C:\\Users\\x", "formule {R}"),
+    stringsAsFactors = FALSE
+  )
+  path <- tempfile(fileext = ".rtf")
+  save_as_rtf(flextable(dat), path = path)
+
+  content <- paste(readLines(path, warn = FALSE), collapse = "")
+  chars <- strsplit(content, "")[[1]]
+  escaped <- c(FALSE, chars[-length(chars)] == "\\")
+  expect_equal(sum(chars == "{" & !escaped), sum(chars == "}" & !escaped))
+  expect_true(grepl("formule \\{R\\}", content, fixed = TRUE))
+  expect_true(grepl("C:\\\\Users\\\\x", content, fixed = TRUE))
+})
