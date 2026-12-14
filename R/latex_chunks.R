@@ -79,8 +79,10 @@ as_table_latexstyle_lr <- function(x) {
   underlined_right <- rep("", nrow(x))
   underlined_left[x$underlined %in% TRUE] <- "\\underline{"
   underlined_right[x$underlined %in% TRUE] <- "}"
-  underlined_left[x$strike %in% TRUE] <- "\\sout{"
-  underlined_right[x$strike %in% TRUE] <- "}"
+  # both can be set: nest them, one does not replace the other
+  is_strike <- x$strike %in% TRUE
+  underlined_left[is_strike] <- paste0(underlined_left[is_strike], "\\sout{")
+  underlined_right[is_strike] <- paste0("}", underlined_right[is_strike])
   left <- paste0(left, underlined_left)
   right <- paste0(underlined_right, right)
 

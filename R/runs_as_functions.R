@@ -33,10 +33,13 @@ text_css_styles <- function(x) {
   bold[x$bold] <- "font-weight:bold;"
   italic <- rep("font-style:normal;", nrow(x))
   italic[x$italic] <- "font-style:italic;"
+  has_underline <- x$underlined %in% TRUE
+  has_strike <- x$strike %in% TRUE
   underline <- rep("text-decoration:none;", nrow(x))
-  underline[x$underlined] <- "text-decoration:underline;"
-  has_strike <- !is.na(x$strike) & x$strike
+  underline[has_underline] <- "text-decoration:underline;"
   underline[has_strike] <- "text-decoration:line-through;"
+  underline[has_underline & has_strike] <-
+    "text-decoration:underline line-through;"
 
   style_column <- paste0(
     family,
