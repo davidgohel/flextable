@@ -343,3 +343,34 @@ test_that("lines have the height of the font, as in Word", {
   # no leading between lines: the line height is in the text edges
   expect_match(ty, "leading: 0pt", fixed = TRUE)
 })
+
+test_that("save_as_typst compiles an embedded image over 30 KB", {
+  # Typst stops a loop after 10000 iterations: the decoder made one per 4
+  # base64 characters, so an image over 30 KB did not compile
+  skip_on_cran()
+  typst <- Sys.which("typst")
+  args <- "compile"
+  if (!nzchar(typst)) {
+    typst <- Sys.which("quarto")
+    args <- c("typst", "compile")
+  }
+  skip_if_not(nzchar(typst), "no typst")
+  img <- tempfile(fileext = ".png")
+  grDevices::png(img, width = 200, height = 200)
+  graphics::par(mar = rep(0, 4))
+  graphics::plot.new()
+  set.seed(1)
+  graphics::rasterImage(
+    matrix(grDevices::rgb(runif(40000), runif(40000), runif(40000)), 200),
+    0, 0, 1, 1, interpolate = FALSE
+  )
+  grDevices::dev.off()
+  expect_gt(file.size(img), 40000)
+  ft <- ft_lib(data.frame(a = "", stringsAsFactors = FALSE))
+  ft <- compose(ft, j = "a", value = as_paragraph(as_image(img, width = .5, height = .5)))
+  tf <- tempfile(fileext = ".typ")
+  save_as_typst(ft, path = tf)
+  pdf <- sub("typ$", "pdf", tf)
+  out <- suppressWarnings(system2(typst, c(args, tf, pdf), stdout = TRUE, stderr = TRUE))
+  expect_true(file.exists(pdf), info = paste(out, collapse = "\n"))
+})

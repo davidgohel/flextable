@@ -41,6 +41,10 @@ higher.
 
 ## issues
 
+- `save_as_typst()` compiles with embedded images over 30 KB: its base64
+decoder, written in Typst, made one loop iteration per 4 characters and
+Typst stops a loop after 10000 iterations ("loop seems to be infinite").
+The decoder works by slices; a 1 MB image compiles.
 - `split_rows()` and `split_to_pages()` on a table of one column: the pages
 had a body that was no longer a data.frame, and could not be exported.
 `add_body_row()` failed on a table of one column.
