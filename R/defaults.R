@@ -87,7 +87,7 @@ flextable_global$defaults <- default_flextable_settings
 #' @param border.width border width in points.
 #' @param background.color cell background color - a single character value specifying a
 #' valid color (e.g. "#000000" or "black").
-#' @param table.layout 'autofit' or 'fixed' algorithm. Default to 'autofit'.
+#' @param table.layout 'autofit' or 'fixed' algorithm. Default to 'fixed'.
 #' @param digits [formatC] argument used by [colformat_double()].
 #' @param pct_digits number of digits for percentages.
 #' @param decimal.mark,big.mark,na_str,nan_str [formatC] arguments used by [colformat_num()],

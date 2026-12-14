@@ -81,7 +81,7 @@ valid color (e.g. "#000000" or "black").}
 
 \item{line_spacing}{space between lines of text, 1 is single line spacing, 2 is double line spacing.}
 
-\item{table.layout}{'autofit' or 'fixed' algorithm. Default to 'autofit'.}
+\item{table.layout}{'autofit' or 'fixed' algorithm. Default to 'fixed'.}
 
 \item{cs.family}{optional and only for Word. Font to be used to format
 characters in a complex script Unicode range. For example, Arabic

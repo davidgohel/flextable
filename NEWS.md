@@ -41,6 +41,9 @@ higher.
 
 ## issues
 
+- the documentation of `set_flextable_defaults(table.layout = )` said the
+default was 'autofit'; it is 'fixed'.
+
 - `fmt_signif_after_zeros()` rounds the digits it keeps after the leading
 zeros, as asked in #572, instead of cutting them: `0.00000004567` gives
 `"0.0000000457"` (it gave `"0.0000000456"`) and `1.2399` gives `"1.240"`
