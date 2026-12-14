@@ -17,7 +17,7 @@ table width is used (as a percentage)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.015</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.017</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,7 +147,10 @@ paragraph.</p></li>
 <li><p>'wrap-l', wrap text around the table positioned to the left side of the text</p></li>
 <li><p>'wrap-i', wrap text around the table positioned inside edge-near the binding</p></li>
 <li><p>'wrap-o', wrap text around the table positioned outside edge-far from the binding</p></li>
-</ul></li>
+</ul><p>Only 'none' lets a table break across pages. A floating or wrapped
+table must fit on one page: LaTeX can not break a float, and the rows
+that do not fit are lost (the log only says "Float too large for
+page"). Keep 'none' for a table that can be longer than a page.</p></li>
 <li><p>'fonts_ignore': if TRUE, pdf-engine 'pdflatex' can be used instead of
 'xelatex' or 'lualatex.' If pdflatex is used, fonts will be ignored because they are
 not supported by pdflatex, whereas with the xelatex and lualatex engines they are.</p></li>

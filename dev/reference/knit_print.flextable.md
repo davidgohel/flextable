@@ -101,7 +101,9 @@ Use `knitr::opts_chunk$set(...)` to set defaults for the whole document.
 - `ft.arraystretch`: row height multiplier (default 1.5).
 
 - `ft.latex.float`: floating placement. One of `'none'` (default),
-  `'float'`, `'wrap-r'`, `'wrap-l'`, `'wrap-i'`, `'wrap-o'`.
+  `'float'`, `'wrap-r'`, `'wrap-l'`, `'wrap-i'`, `'wrap-o'`. Only
+  `'none'` lets a table break across pages; a floating or wrapped table
+  must fit on one page, the rows that do not fit are lost.
 
 **PowerPoint:**
 

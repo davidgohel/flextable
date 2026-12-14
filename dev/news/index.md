@@ -64,6 +64,17 @@
 
 ### issues
 
+- a text both underlined and struck through lost its underline in HTML
+  and LaTeX: the strike replaced it (`text-decoration:line-through`
+  alone, `\\sout{}` alone). Both are now written,
+  `text-decoration:underline line-through` and `\\underline{\\sout{}}`,
+  as Word, PowerPoint, RTF and Typst already did.
+
+- the documentation of `opts_pdf(float = )` and `ft.latex.float` now
+  says that only `'none'` lets a table break across pages: a floating or
+  wrapped table must fit on one page, and LaTeX drops the rows that do
+  not fit (a 70-row table in `'float'` showed its first 37 rows).
+
 - `footnote(inline = TRUE)` adds the notes to the last footer line only
   if that line already holds notes (its text starts with a superscript)
   or is empty. Any other line, a source or a total, is left alone and

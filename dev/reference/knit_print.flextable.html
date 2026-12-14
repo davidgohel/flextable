@@ -19,7 +19,7 @@ PNG image."><meta property="og:image" content="https://davidgohel.github.io/flex
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.015</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.017</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,7 +119,9 @@ scrolling. See <code><a href="set_table_properties.html">set_table_properties()<
 </ul><p><strong>PDF:</strong></p><ul><li><p><code>ft.tabcolsep</code>: space between text and cell borders (default 0 pt).</p></li>
 <li><p><code>ft.arraystretch</code>: row height multiplier (default 1.5).</p></li>
 <li><p><code>ft.latex.float</code>: floating placement. One of <code>'none'</code> (default),
-<code>'float'</code>, <code>'wrap-r'</code>, <code>'wrap-l'</code>, <code>'wrap-i'</code>, <code>'wrap-o'</code>.</p></li>
+<code>'float'</code>, <code>'wrap-r'</code>, <code>'wrap-l'</code>, <code>'wrap-i'</code>, <code>'wrap-o'</code>. Only
+<code>'none'</code> lets a table break across pages; a floating or wrapped table
+must fit on one page, the rows that do not fit are lost.</p></li>
 </ul><p><strong>PowerPoint:</strong></p><ul><li><p><code>ft.left</code>, <code>ft.top</code>: top-left coordinates of the table placeholder
 in inches (defaults: 1 and 2).</p></li>
 </ul></div>
