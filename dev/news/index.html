@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.016</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-10-6">issues<a class="anchor" aria-label="anchor" href="#issues-0-10-6"></a></h3>
-<ul><li><p>the documentation of <code>opts_pdf(float = )</code> and <code>ft.latex.float</code> now says that only <code>'none'</code> lets a table break across pages: a floating or wrapped table must fit on one page, and LaTeX drops the rows that do not fit (a 70-row table in <code>'float'</code> showed its first 37 rows).</p></li>
+<ul><li><p><code><a href="../reference/gen_grob.html">gen_grob()</a></code>, <code><a href="../reference/save_as_image.html">save_as_image()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draw struck-through text: the strike was never passed to the grid output, so a struck text came out plain. A segment is drawn across the text at half the height of its lower case letters, in its colour, also for superscripts, subscripts and text broken across lines.</p></li>
+<li><p>a text both underlined and struck through lost its underline in HTML and LaTeX: the strike replaced it (<code>text-decoration:line-through</code> alone, <code>\\sout{}</code> alone). Both are now written, <code>text-decoration:underline line-through</code> and <code>\\underline{\\sout{}}</code>, as Word, PowerPoint, RTF and Typst already did.</p></li>
+<li><p>the documentation of <code>opts_pdf(float = )</code> and <code>ft.latex.float</code> now says that only <code>'none'</code> lets a table break across pages: a floating or wrapped table must fit on one page, and LaTeX drops the rows that do not fit (a 70-row table in <code>'float'</code> showed its first 37 rows).</p></li>
 <li><p><code>footnote(inline = TRUE)</code> adds the notes to the last footer line only if that line already holds notes (its text starts with a superscript) or is empty. Any other line, a source or a total, is left alone and the notes get a line of their own: they were glued to it (<code>"Source : comptaaPrix HT."</code>). The separator <code>sep</code> now goes between the notes and no longer after the last one (<code>"aPrix HT.; bRupture."</code> instead of <code>"aPrix HT.; bRupture.; "</code>).</p></li>
 <li><p>the documentation of <code>set_flextable_defaults(table.layout = )</code> said the default was ‘autofit’; it is ‘fixed’.</p></li>
 <li><p><code><a href="../reference/fmt_signif_after_zeros.html">fmt_signif_after_zeros()</a></code> rounds the digits it keeps after the leading zeros, as asked in <a href="https://github.com/davidgohel/flextable/issues/572" class="external-link">#572</a>, instead of cutting them: <code>0.00000004567</code> gives <code>"0.0000000457"</code> (it gave <code>"0.0000000456"</code>) and <code>1.2399</code> gives <code>"1.240"</code> (it gave <code>"1.239"</code>). Values are rounded with <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, and a value whose decimals all round away is shown as an integer: <code>9.9999</code> gives <code>"10"</code>. <code>Inf</code> is shown as <code>"Inf"</code> (it gave <code>"."</code>). The last digit shown can differ from previous versions.</p></li>

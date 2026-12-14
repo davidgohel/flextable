@@ -64,6 +64,20 @@
 
 ### issues
 
+- [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md),
+  [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draw
+  struck-through text: the strike was never passed to the grid output,
+  so a struck text came out plain. A segment is drawn across the text at
+  half the height of its lower case letters, in its colour, also for
+  superscripts, subscripts and text broken across lines.
+
+- a text both underlined and struck through lost its underline in HTML
+  and LaTeX: the strike replaced it (`text-decoration:line-through`
+  alone, `\\sout{}` alone). Both are now written,
+  `text-decoration:underline line-through` and `\\underline{\\sout{}}`,
+  as Word, PowerPoint, RTF and Typst already did.
+
 - the documentation of `opts_pdf(float = )` and `ft.latex.float` now
   says that only `'none'` lets a table break across pages: a floating or
   wrapped table must fit on one page, and LaTeX drops the rows that do
