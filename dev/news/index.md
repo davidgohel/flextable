@@ -64,6 +64,18 @@
 
 ### issues
 
+- The `flextable-qmd` filter keeps, in ‘Word’ documents, the text around
+  an
+  [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md)
+  chunk that holds an image: the paragraph of the cell was replaced by
+  the chunk alone, and the text before and after it was lost without a
+  message. The paragraph properties of such a cell (alignment, padding)
+  are still those of the document.
+- [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
+  compiles with embedded images over 30 KB: its base64 decoder, written
+  in Typst, made one loop iteration per 4 characters and Typst stops a
+  loop after 10000 iterations (“loop seems to be infinite”). The decoder
+  works by slices; a 1 MB image compiles.
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
   and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
