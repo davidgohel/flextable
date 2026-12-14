@@ -35,7 +35,9 @@ as references to notes.}
 parameter} in <\code{\link[=flextable_selectors]{Selectors in flextable}}>.
 Value 'all' is not allowed by the function.}
 
-\item{inline}{whether to add footnote on same line as previous footnote or not}
+\item{inline}{whether to add footnote on same line as previous footnote or not.
+The notes are added to the last footer line if it already holds notes
+(its text starts with a superscript) or is empty, otherwise to a new line.}
 
 \item{sep}{used only when inline = TRUE, character string to use as
 a separator between footnotes.}

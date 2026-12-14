@@ -19,7 +19,9 @@
 #' @param value a call to function [as_paragraph()].
 #' @param ref_symbols character value, symbols to append that will be used
 #' as references to notes.
-#' @param inline whether to add footnote on same line as previous footnote or not
+#' @param inline whether to add footnote on same line as previous footnote or not.
+#' The notes are added to the last footer line if it already holds notes
+#' (its text starts with a superscript) or is empty, otherwise to a new line.
 #' @param sep used only when inline = TRUE, character string to use as
 #' a separator between footnotes.
 #' @param symbol_sep separator to insert between multiple
@@ -172,26 +174,38 @@ footnote <- function(
   }
 
   if (inline) {
-    # init a new line
-    if (nrow_part(x, "footer") < 1) {
-      x <- add_footer_lines(x, values = "")
-      n_row <- 1
-    } else {
-      n_row <- nrow_part(x, "footer")
-      target_par <- get_fpstruct_elements(
+    # the notes go on the last footer line only if it is already a line
+    # of notes (its text starts with a superscript symbol) or if it is
+    # empty; any other line (a source, a total) is left alone and a new
+    # line is added.
+    n_row <- nrow_part(x, "footer")
+    line_has_text <- FALSE
+    reuse <- FALSE
+    if (n_row > 0) {
+      last_par <- get_fpstruct_elements(
         x = x[["footer"]]$content,
         i = n_row,
         j = 1
       )[[1, 1]]
+      has_txt <- !is.na(last_par$txt) & nzchar(last_par$txt)
+      line_has_text <- any(has_txt)
+      first_valign <- last_par$vertical.align[which(has_txt)[1]]
+      reuse <- !line_has_text || isTRUE(first_valign == "superscript")
+    }
+    if (!reuse) {
+      x <- add_footer_lines(x, values = "")
+      n_row <- nrow_part(x, "footer")
+      line_has_text <- FALSE
     }
 
-    paras <- mapply(
-      rbind,
-      as_paragraph(as_sup(ref_symbols)),
-      value,
-      as_paragraph(sep_str),
-      SIMPLIFY = FALSE
-    )
+    # the separator goes between the notes, never after the last one
+    paras <- lapply(seq_along(value), function(k) {
+      parts <- list(as_paragraph(as_sup(symbols_str[k]))[[1]], value[[k]])
+      if (k > 1 || line_has_text) {
+        parts <- c(list(as_paragraph(sep_str[k])[[1]]), parts)
+      }
+      do.call(rbind, parts)
+    })
     paras <- rbind_match_columns(paras)
     paras$.chunk_index <- NULL
     for (i in seq_len(nrow(paras))) {
