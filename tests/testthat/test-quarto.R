@@ -158,3 +158,40 @@ test_that("as_qmd works alongside other chunk types in DOCX", {
   ))
   expect_equal(marker_count, 1)
 })
+
+test_that("an as_qmd() image keeps the text around it in its cell (DOCX)", {
+  # the filter replaced the whole paragraph holding a marker with an image
+  # by the marker alone: the text before and after it was lost
+  quarto <- Sys.which("quarto")
+  skip_if_not(nzchar(quarto), "no quarto")
+  project <- tempfile("qmd_img_")
+  dir.create(project)
+  use_flextable_qmd(path = project, quiet = TRUE)
+  img <- file.path(project, "carre.png")
+  grDevices::png(img, width = 20, height = 20)
+  graphics::par(mar = rep(0, 4))
+  graphics::plot.new()
+  grDevices::dev.off()
+  ft <- flextable(data.frame(a = "x", stringsAsFactors = FALSE))
+  ft <- compose(ft, j = "a", value = as_paragraph(
+    as_chunk("BEFORE "),
+    as_qmd("![](carre.png){width=0.2in}"),
+    as_chunk(" AFTER")
+  ))
+  writeLines(
+    c("---", "format: docx", "filters:", "  - flextable-qmd", "---",
+      "", "```{=openxml}", gen_raw_wml(ft), "```", ""),
+    file.path(project, "doc.qmd")
+  )
+  out <- suppressWarnings(system2(
+    quarto, c("render", shQuote(file.path(project, "doc.qmd"))),
+    stdout = TRUE, stderr = TRUE
+  ))
+  docx <- file.path(project, "doc.docx")
+  skip_if_not(file.exists(docx), paste(out, collapse = "\n"))
+  body <- docx_body_xml(read_docx(docx))
+  cell <- xml_find_first(body, "//w:tbl/w:tr[2]/w:tc[1]")
+  expect_equal(xml_text(cell), "BEFORE  AFTER")
+  expect_length(xml_find_all(cell, ".//w:drawing"), 1)
+  unlink(project, recursive = TRUE, force = TRUE)
+})

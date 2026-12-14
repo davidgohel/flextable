@@ -463,6 +463,19 @@ local function process_openxml_raw(xml)
       end
       -- Para natif avec inlines mixtes (RawInline OOXML + Image Pandoc)
       local mixed = inlines_to_mixed_ooxml(inlines)
+      -- les passages du paragraphe avant et apres le marqueur sont gardes :
+      -- le Para remplace le <w:p> entier, ils etaient perdus
+      local runs_before = xml:sub(p_open, m.ms - 1)
+        :gsub("^<w:p[^>]*>", "", 1)
+        :gsub("^%s*<w:pPr%s*/>", "", 1)
+        :gsub("^%s*<w:pPr[%s>].-</w:pPr>", "", 1)
+      local runs_after = xml:sub(m.me + 1, p_close):gsub("</w:p>%s*$", "", 1)
+      if runs_before:match("%S") then
+        table.insert(mixed, 1, pandoc.RawInline("openxml", runs_before))
+      end
+      if runs_after:match("%S") then
+        table.insert(mixed, pandoc.RawInline("openxml", runs_after))
+      end
       table.insert(blocks, pandoc.Para(mixed))
       pos = p_close + 1
     else
