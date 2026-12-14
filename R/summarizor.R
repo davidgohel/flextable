@@ -518,7 +518,9 @@ fmt_avg_dev <- function(avg, dev, digit1 = 1, digit2 = 1) {
 #' @title Format with significant figures after zeros
 #' @description Rounds significant figures after zeros in numeric vectors.
 #' The number of digits displayed after the leading zeros is
-#' customizable using the `digits` parameter.
+#' customizable using the `digits` parameter. Values are rounded
+#' with [round()]; a value whose decimals all round away is shown
+#' as an integer (`9.9999` gives `"10"`).
 #' @param x numeric values
 #' @param digits number of digits displayed after the leading zeros
 #' @seealso [tabulator()], [mk_par()]
@@ -532,41 +534,36 @@ fmt_avg_dev <- function(avg, dev, digit1 = 1, digit2 = 1) {
 #' mk_par(ft_1, value = as_paragraph(
 #'   fmt_signif_after_zeros(x)))
 fmt_signif_after_zeros <- function(x, digits = 3) {
-  na_str = flextable_global$defaults$na_str
-  nan_str = flextable_global$defaults$nan_str
-  decimal.mark = flextable_global$defaults$decimal.mark
+  na_str <- flextable_global$defaults$na_str
+  nan_str <- flextable_global$defaults$nan_str
+  decimal.mark <- flextable_global$defaults$decimal.mark
 
-  wisna <- is.na(x)
-  wisnan <- is.nan(x)
+  # number of decimals that keeps `digits` figures after the
+  # leading zeros of the decimal part, 0 when there is none
+  n_decimals <- function(z) {
+    dec <- abs(z) - trunc(abs(z))
+    out <- integer(length(z))
+    has_dec <- is.finite(dec) & dec > 0
+    out[has_dec] <- as.integer(-floor(log10(dec[has_dec]))) - 1L + digits
+    out
+  }
 
-  # as character
-  str_rounded <- formatC(x, format = "f", digits = 64)
+  out <- formatC(x)
+  ok <- is.finite(x)
+  if (any(ok)) {
+    z <- x[ok]
+    # round, then count again: a carry changes the leading zeros
+    # (9.9999 becomes 10, 0.09996 becomes 0.1)
+    rounded <- round(z, n_decimals(z))
+    rounded <- signif(rounded, 15)
+    nd <- n_decimals(rounded)
+    str <- sprintf("%.*f", nd, rounded)
+    has_dec <- nd > 0
+    str[has_dec] <- sub(".", decimal.mark, str[has_dec], fixed = TRUE)
+    out[ok] <- str
+  }
 
-  # decimal point index
-  decimal_index <- regexpr("\\.", str_rounded)
-
-  # decimal part extraction
-  decimal_part <- substr(str_rounded, decimal_index + 1, nchar(str_rounded))
-
-  # first non zero index
-  regex_non0 <- regexpr("^[0]+", decimal_part)
-  pos_non0 <- attr(regex_non0, "match.length")
-  pos_non0[pos_non0 < 0] <- nchar(decimal_part)[pos_non0 < 0]
-
-  dec_str <- substr(decimal_part, start = regex_non0, stop = pos_non0 + digits)
-  dec_str[regex_non0 < 0] <- substr(
-    decimal_part[regex_non0 < 0],
-    start = 1,
-    stop = digits
-  )
-  which_have_dec <- grepl("[^0]", dec_str)
-  dec_str[which_have_dec] <- paste0(decimal.mark, dec_str[which_have_dec])
-  dec_str[!which_have_dec] <- ""
-
-  int_part <- substr(str_rounded, 1, decimal_index - 1)
-  out <- paste0(int_part, dec_str)
-
-  out[wisna] <- na_str
-  out[wisnan] <- nan_str
+  out[is.na(x)] <- na_str
+  out[is.nan(x)] <- nan_str
   out
 }

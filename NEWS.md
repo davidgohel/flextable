@@ -41,6 +41,14 @@ higher.
 
 ## issues
 
+- `fmt_signif_after_zeros()` rounds the digits it keeps after the leading
+zeros, as asked in #572, instead of cutting them: `0.00000004567` gives
+`"0.0000000457"` (it gave `"0.0000000456"`) and `1.2399` gives `"1.240"`
+(it gave `"1.239"`). Values are rounded with `round()`, and a value whose
+decimals all round away is shown as an integer: `9.9999` gives `"10"`.
+`Inf` is shown as `"Inf"` (it gave `"."`). The last digit shown can differ
+from previous versions.
+
 - The `flextable-qmd` filter keeps, in 'Word' documents, the text around an
 `as_qmd()` chunk that holds an image: the paragraph of the cell was
 replaced by the chunk alone, and the text before and after it was lost

@@ -14,7 +14,9 @@ fmt_signif_after_zeros(x, digits = 3)
 \description{
 Rounds significant figures after zeros in numeric vectors.
 The number of digits displayed after the leading zeros is
-customizable using the \code{digits} parameter.
+customizable using the \code{digits} parameter. Values are rounded
+with \code{\link[=round]{round()}}; a value whose decimals all round away is shown
+as an integer (\code{9.9999} gives \code{"10"}).
 }
 \examples{
 x <- data.frame(
