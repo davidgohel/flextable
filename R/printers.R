@@ -357,7 +357,9 @@ knit_to_wml <- function(x, bookdown = FALSE, quarto = FALSE) {
 #' @param ft.arraystretch height of each row relative to its default
 #' height, the default value is 1.5.
 #' @param ft.latex.float 'none' (the default value), 'float', 'wrap-r',
-#' 'wrap-l', 'wrap-i', 'wrap-o'.
+#' 'wrap-l', 'wrap-i', 'wrap-o'. Only 'none' lets a table break across
+#' pages; a floating or wrapped table must fit on one page, the rows that
+#' do not fit are lost.
 #' @param bookdown `TRUE` or `FALSE` (default) to support cross referencing with bookdown.
 #' @examples
 #' knit_to_latex(flextable(airquality[1:5, ]))
@@ -629,7 +631,9 @@ print.flextable <- function(x, preview = "html", align = "center", ...) {
 #' - `ft.tabcolsep`: space between text and cell borders (default 0 pt).
 #' - `ft.arraystretch`: row height multiplier (default 1.5).
 #' - `ft.latex.float`: floating placement. One of `'none'` (default),
-#'   `'float'`, `'wrap-r'`, `'wrap-l'`, `'wrap-i'`, `'wrap-o'`.
+#'   `'float'`, `'wrap-r'`, `'wrap-l'`, `'wrap-i'`, `'wrap-o'`. Only
+#'   `'none'` lets a table break across pages; a floating or wrapped table
+#'   must fit on one page, the rows that do not fit are lost.
 #'
 #' **PowerPoint:**
 #' - `ft.left`, `ft.top`: top-left coordinates of the table placeholder

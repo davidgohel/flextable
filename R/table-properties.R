@@ -70,6 +70,11 @@
 #'     * 'wrap-l', wrap text around the table positioned to the left side of the text
 #'     * 'wrap-i', wrap text around the table positioned inside edge-near the binding
 #'     * 'wrap-o', wrap text around the table positioned outside edge-far from the binding
+#'
+#'   Only 'none' lets a table break across pages. A floating or wrapped
+#'   table must fit on one page: LaTeX can not break a float, and the rows
+#'   that do not fit are lost (the log only says "Float too large for
+#'   page"). Keep 'none' for a table that can be longer than a page.
 #' - 'fonts_ignore': if TRUE, pdf-engine 'pdflatex' can be used instead of
 #' 'xelatex' or 'lualatex.' If pdflatex is used, fonts will be ignored because they are
 #' not supported by pdflatex, whereas with the xelatex and lualatex engines they are.

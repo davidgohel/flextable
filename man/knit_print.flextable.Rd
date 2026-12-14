@@ -97,7 +97,9 @@ scrolling. See \code{\link[=set_table_properties]{set_table_properties()}} for f
 \item \code{ft.tabcolsep}: space between text and cell borders (default 0 pt).
 \item \code{ft.arraystretch}: row height multiplier (default 1.5).
 \item \code{ft.latex.float}: floating placement. One of \code{'none'} (default),
-\code{'float'}, \code{'wrap-r'}, \code{'wrap-l'}, \code{'wrap-i'}, \code{'wrap-o'}.
+\code{'float'}, \code{'wrap-r'}, \code{'wrap-l'}, \code{'wrap-i'}, \code{'wrap-o'}. Only
+\code{'none'} lets a table break across pages; a floating or wrapped table
+must fit on one page, the rows that do not fit are lost.
 }
 
 \strong{PowerPoint:}
