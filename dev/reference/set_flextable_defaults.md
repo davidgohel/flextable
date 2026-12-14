@@ -109,7 +109,7 @@ init_flextable_defaults()
 
 - table.layout:
 
-  'autofit' or 'fixed' algorithm. Default to 'autofit'.
+  'autofit' or 'fixed' algorithm. Default to 'fixed'.
 
 - cs.family:
 

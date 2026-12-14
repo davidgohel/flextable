@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.013</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-10-6">issues<a class="anchor" aria-label="anchor" href="#issues-0-10-6"></a></h3>
-<ul><li><p><code><a href="../reference/fmt_signif_after_zeros.html">fmt_signif_after_zeros()</a></code> rounds the digits it keeps after the leading zeros, as asked in <a href="https://github.com/davidgohel/flextable/issues/572" class="external-link">#572</a>, instead of cutting them: <code>0.00000004567</code> gives <code>"0.0000000457"</code> (it gave <code>"0.0000000456"</code>) and <code>1.2399</code> gives <code>"1.240"</code> (it gave <code>"1.239"</code>). Values are rounded with <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, and a value whose decimals all round away is shown as an integer: <code>9.9999</code> gives <code>"10"</code>. <code>Inf</code> is shown as <code>"Inf"</code> (it gave <code>"."</code>). The last digit shown can differ from previous versions.</p></li>
+<ul><li><p>the documentation of <code>set_flextable_defaults(table.layout = )</code> said the default was ‘autofit’; it is ‘fixed’.</p></li>
+<li><p><code><a href="../reference/fmt_signif_after_zeros.html">fmt_signif_after_zeros()</a></code> rounds the digits it keeps after the leading zeros, as asked in <a href="https://github.com/davidgohel/flextable/issues/572" class="external-link">#572</a>, instead of cutting them: <code>0.00000004567</code> gives <code>"0.0000000457"</code> (it gave <code>"0.0000000456"</code>) and <code>1.2399</code> gives <code>"1.240"</code> (it gave <code>"1.239"</code>). Values are rounded with <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, and a value whose decimals all round away is shown as an integer: <code>9.9999</code> gives <code>"10"</code>. <code>Inf</code> is shown as <code>"Inf"</code> (it gave <code>"."</code>). The last digit shown can differ from previous versions.</p></li>
 <li><p>The <code>flextable-qmd</code> filter keeps, in ‘Word’ documents, the text around an <code><a href="../reference/as_qmd.html">as_qmd()</a></code> chunk that holds an image: the paragraph of the cell was replaced by the chunk alone, and the text before and after it was lost without a message. The paragraph properties of such a cell (alignment, padding) are still those of the document.</p></li>
 <li><p><code><a href="../reference/save_as_typst.html">save_as_typst()</a></code> compiles with embedded images over 30 KB: its base64 decoder, written in Typst, made one loop iteration per 4 characters and Typst stops a loop after 10000 iterations (“loop seems to be infinite”). The decoder works by slices; a 1 MB image compiles.</p></li>
 <li><p><code><a href="../reference/split_rows.html">split_rows()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> on a table of one column: the pages had a body that was no longer a data.frame, and could not be exported. <code><a href="../reference/add_body_row.html">add_body_row()</a></code> failed on a table of one column.</p></li>

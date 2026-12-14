@@ -45,5 +45,5 @@ z <- rtf_doc()
 z <- rtf_add(z, ft)
 
 print(z, target = tempfile(fileext = ".rtf"))
-#> [1] "/tmp/Rtmpa6eaLv/file1fbc244feced.rtf"
+#> [1] "/tmp/RtmpZZEH2v/file1fb940211334.rtf"
 ```

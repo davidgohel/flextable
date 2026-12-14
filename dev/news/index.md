@@ -64,6 +64,9 @@
 
 ### issues
 
+- the documentation of `set_flextable_defaults(table.layout = )` said
+  the default was ‘autofit’; it is ‘fixed’.
+
 - [`fmt_signif_after_zeros()`](https://davidgohel.github.io/flextable/dev/reference/fmt_signif_after_zeros.md)
   rounds the digits it keeps after the leading zeros, as asked in
   [\#572](https://github.com/davidgohel/flextable/issues/572), instead
