@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.012</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.013</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,19 +50,16 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-10-6">issues<a class="anchor" aria-label="anchor" href="#issues-0-10-6"></a></h3>
-<ul><li>The <code>flextable-qmd</code> filter keeps, in ‘Word’ documents, the text around an <code><a href="../reference/as_qmd.html">as_qmd()</a></code> chunk that holds an image: the paragraph of the cell was replaced by the chunk alone, and the text before and after it was lost without a message. The paragraph properties of such a cell (alignment, padding) are still those of the document.</li>
-<li>
-<code><a href="../reference/save_as_typst.html">save_as_typst()</a></code> compiles with embedded images over 30 KB: its base64 decoder, written in Typst, made one loop iteration per 4 characters and Typst stops a loop after 10000 iterations (“loop seems to be infinite”). The decoder works by slices; a 1 MB image compiles.</li>
-<li>
-<code><a href="../reference/split_rows.html">split_rows()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> on a table of one column: the pages had a body that was no longer a data.frame, and could not be exported. <code><a href="../reference/add_body_row.html">add_body_row()</a></code> failed on a table of one column.</li>
-<li>
-<code><a href="../reference/split_columns.html">split_columns()</a></code> and <code><a href="../reference/split_rows.html">split_rows()</a></code> keep the merged cells: a merge was lost on every page as soon as one merge of the part was cut. A merge cut by a page is now merged on each page, its content shown on both sides (a header “Visit 2” over three columns cut after the first one gives “Visit 2” on both pages).</li>
-<li>LaTeX: backslashes in the text are written <code>\textbackslash{}</code>; they were written <code>\textbackslash</code> and joined the letters after them into an undefined command (<code>\bar</code> gave <code>\textbackslashbar</code>), which stopped the compilation.</li>
-<li>LaTeX: carets in the text are written <code>\textasciicircum{}</code>; they were preceded by <code>\\</code>, a line break.</li>
-<li>LaTeX: the caption repeated on each page of a long table no longer carries the bookdown label, which was defined several times.</li>
-<li>LaTeX: highlighted text has no margin around it anymore, and the height of the font whatever the letters, as in HTML and Word.</li>
-<li>
-<code><a href="../reference/gen_grob.html">gen_grob()</a></code> documentation: <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code> is no longer listed among the devices that draw text as measured. Cairo devices round the width of each character, so that text drifts as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device (<a href="https://github.com/davidgohel/flextable/issues/739" class="external-link">#739</a>).</li>
+<ul><li><p><code><a href="../reference/fmt_signif_after_zeros.html">fmt_signif_after_zeros()</a></code> rounds the digits it keeps after the leading zeros, as asked in <a href="https://github.com/davidgohel/flextable/issues/572" class="external-link">#572</a>, instead of cutting them: <code>0.00000004567</code> gives <code>"0.0000000457"</code> (it gave <code>"0.0000000456"</code>) and <code>1.2399</code> gives <code>"1.240"</code> (it gave <code>"1.239"</code>). Values are rounded with <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, and a value whose decimals all round away is shown as an integer: <code>9.9999</code> gives <code>"10"</code>. <code>Inf</code> is shown as <code>"Inf"</code> (it gave <code>"."</code>). The last digit shown can differ from previous versions.</p></li>
+<li><p>The <code>flextable-qmd</code> filter keeps, in ‘Word’ documents, the text around an <code><a href="../reference/as_qmd.html">as_qmd()</a></code> chunk that holds an image: the paragraph of the cell was replaced by the chunk alone, and the text before and after it was lost without a message. The paragraph properties of such a cell (alignment, padding) are still those of the document.</p></li>
+<li><p><code><a href="../reference/save_as_typst.html">save_as_typst()</a></code> compiles with embedded images over 30 KB: its base64 decoder, written in Typst, made one loop iteration per 4 characters and Typst stops a loop after 10000 iterations (“loop seems to be infinite”). The decoder works by slices; a 1 MB image compiles.</p></li>
+<li><p><code><a href="../reference/split_rows.html">split_rows()</a></code> and <code><a href="../reference/split_to_pages.html">split_to_pages()</a></code> on a table of one column: the pages had a body that was no longer a data.frame, and could not be exported. <code><a href="../reference/add_body_row.html">add_body_row()</a></code> failed on a table of one column.</p></li>
+<li><p><code><a href="../reference/split_columns.html">split_columns()</a></code> and <code><a href="../reference/split_rows.html">split_rows()</a></code> keep the merged cells: a merge was lost on every page as soon as one merge of the part was cut. A merge cut by a page is now merged on each page, its content shown on both sides (a header “Visit 2” over three columns cut after the first one gives “Visit 2” on both pages).</p></li>
+<li><p>LaTeX: backslashes in the text are written <code>\textbackslash{}</code>; they were written <code>\textbackslash</code> and joined the letters after them into an undefined command (<code>\bar</code> gave <code>\textbackslashbar</code>), which stopped the compilation.</p></li>
+<li><p>LaTeX: carets in the text are written <code>\textasciicircum{}</code>; they were preceded by <code>\\</code>, a line break.</p></li>
+<li><p>LaTeX: the caption repeated on each page of a long table no longer carries the bookdown label, which was defined several times.</p></li>
+<li><p>LaTeX: highlighted text has no margin around it anymore, and the height of the font whatever the letters, as in HTML and Word.</p></li>
+<li><p><code><a href="../reference/gen_grob.html">gen_grob()</a></code> documentation: <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code> is no longer listed among the devices that draw text as measured. Cairo devices round the width of each character, so that text drifts as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device (<a href="https://github.com/davidgohel/flextable/issues/739" class="external-link">#739</a>).</p></li>
 </ul></div>
 </div>
     <div class="section level2">

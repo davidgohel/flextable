@@ -64,6 +64,17 @@
 
 ### issues
 
+- [`fmt_signif_after_zeros()`](https://davidgohel.github.io/flextable/dev/reference/fmt_signif_after_zeros.md)
+  rounds the digits it keeps after the leading zeros, as asked in
+  [\#572](https://github.com/davidgohel/flextable/issues/572), instead
+  of cutting them: `0.00000004567` gives `"0.0000000457"` (it gave
+  `"0.0000000456"`) and `1.2399` gives `"1.240"` (it gave `"1.239"`).
+  Values are rounded with
+  [`round()`](https://rdrr.io/r/base/Round.html), and a value whose
+  decimals all round away is shown as an integer: `9.9999` gives `"10"`.
+  `Inf` is shown as `"Inf"` (it gave `"."`). The last digit shown can
+  differ from previous versions.
+
 - The `flextable-qmd` filter keeps, in ‘Word’ documents, the text around
   an
   [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md)
@@ -71,11 +82,13 @@
   the chunk alone, and the text before and after it was lost without a
   message. The paragraph properties of such a cell (alignment, padding)
   are still those of the document.
+
 - [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
   compiles with embedded images over 30 KB: its base64 decoder, written
   in Typst, made one loop iteration per 4 characters and Typst stops a
   loop after 10000 iterations (“loop seems to be infinite”). The decoder
   works by slices; a 1 MB image compiles.
+
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
   and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
@@ -83,6 +96,7 @@
   data.frame, and could not be exported.
   [`add_body_row()`](https://davidgohel.github.io/flextable/dev/reference/add_body_row.md)
   failed on a table of one column.
+
 - [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   and
   [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
@@ -90,16 +104,21 @@
   merge of the part was cut. A merge cut by a page is now merged on each
   page, its content shown on both sides (a header “Visit 2” over three
   columns cut after the first one gives “Visit 2” on both pages).
+
 - LaTeX: backslashes in the text are written `\textbackslash{}`; they
   were written `\textbackslash` and joined the letters after them into
   an undefined command (`\bar` gave `\textbackslashbar`), which stopped
   the compilation.
+
 - LaTeX: carets in the text are written `\textasciicircum{}`; they were
   preceded by `\\`, a line break.
+
 - LaTeX: the caption repeated on each page of a long table no longer
   carries the bookdown label, which was defined several times.
+
 - LaTeX: highlighted text has no margin around it anymore, and the
   height of the font whatever the letters, as in HTML and Word.
+
 - [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
   documentation: [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html)
   is no longer listed among the devices that draw text as measured.

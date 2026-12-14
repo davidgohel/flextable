@@ -2,7 +2,9 @@
 
 Rounds significant figures after zeros in numeric vectors. The number of
 digits displayed after the leading zeros is customizable using the
-`digits` parameter.
+`digits` parameter. Values are rounded with
+[`round()`](https://rdrr.io/r/base/Round.html); a value whose decimals
+all round away is shown as an integer (`9.9999` gives `"10"`).
 
 ## Usage
 
