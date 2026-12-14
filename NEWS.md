@@ -41,6 +41,12 @@ higher.
 
 ## issues
 
+- `gen_grob()`, `save_as_image()` and `plot()` draw struck-through text: the
+strike was never passed to the grid output, so a struck text came out
+plain. A segment is drawn across the text at half the height of its lower
+case letters, in its colour, also for superscripts, subscripts and text
+broken across lines.
+
 - a text both underlined and struck through lost its underline in HTML and
 LaTeX: the strike replaced it (`text-decoration:line-through` alone,
 `\\sout{}` alone). Both are now written, `text-decoration:underline

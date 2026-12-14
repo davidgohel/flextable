@@ -708,10 +708,14 @@ arrange_contents_grob <- function(
       gr$vjust <- 0
       # superscripts and subscripts: baseline shifted up or down
       gr$y <- baseline_y + unit((params$shift %||% 0) * cex, "in")
+      text_baseline <- gr$y
       if (is.expression(gr$label)) {
         # expressions (underlined text) are justified on the bottom of their
         # box: their baseline is above it
         gr$y <- gr$y - grobDescent(gr)
+      }
+      if (isTRUE(params$is_strike)) {
+        gr <- strike_text_grob(gr, text_baseline)
       }
     } else if (inherits(gr, "flextableEquationChunk")) {
       gr$cex <- cex
@@ -865,6 +869,33 @@ arrange_contents_grob <- function(
 
 # misc grobs --------------------------------------------------------------
 
+# plotmath has no strike through: a segment is drawn over the text, across
+# its width, at about half the height of the lower case letters. The text
+# and its segment share the viewport of the text, so that they move
+# together when a line is rearranged.
+#' @importFrom grid segmentsGrob gTree gList grobWidth
+strike_text_grob <- function(gr, baseline) {
+  vp <- gr$vp
+  gr$vp <- NULL
+  fontsize <- gr$gp$fontsize %||% 11
+  half_width <- 0.5 * grobWidth(gr)
+  # in "char" units, the offset follows the font size and any scaling
+  y <- baseline + unit(0.28, "char")
+  segment <- segmentsGrob(
+    x0 = unit(0.5, "npc") - half_width,
+    x1 = unit(0.5, "npc") + half_width,
+    y0 = y,
+    y1 = y,
+    gp = gpar(
+      col = gr$gp$col,
+      fontsize = fontsize,
+      lwd = 0.06 * fontsize * 96 / 72,
+      lineend = "butt"
+    )
+  )
+  gTree(children = gList(gr, segment), vp = vp, name = gr$name)
+}
+
 #' @importFrom grid textGrob rasterGrob
 make_chunk_grob <- function(chunk_index, dat, params) {
   if (dat$is_text) {
@@ -890,6 +921,7 @@ make_chunk_grob <- function(chunk_index, dat, params) {
         0
       },
       is_underlined = dat$is_underlined,
+      is_strike = isTRUE(dat$is_strike),
       is_bold = dat$is_bold,
       is_italic = dat$is_italic
     )

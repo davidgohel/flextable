@@ -978,6 +978,7 @@ grid_data_add_chunk_info <- function(grid_data, x, autowidths, wrapping) {
             is_raster = .SD$is_raster,
             is_equation = .SD$is_equation,
             is_underlined = .SD$underlined,
+            is_strike = .SD$strike,
             is_bold = .SD$bold,
             is_italic = .SD$italic,
             valign = .SD$vertical.align,

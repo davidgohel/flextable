@@ -304,3 +304,32 @@ test_that("tables with a single cell can be drawn", {
   expect_equal(fill_of(bg(one_cell, bg = "yellow")), "yellow")
   expect_equal(fill_of(bg(merged, bg = "yellow")), "yellow")
 })
+
+test_that("a struck-through text gets a segment in the grob", {
+  struck_names <- function(g) {
+    out <- character(0)
+    if (inherits(g, "gTree") && any(vapply(g$children, inherits, NA, "segments")) &&
+        any(vapply(g$children, inherits, NA, "text"))) {
+      out <- g$name
+    }
+    if (inherits(g, "gTree")) for (k in g$children) out <- c(out, struck_names(k))
+    out
+  }
+  mk <- function(strike) {
+    p <- fp_text_default()
+    p$strike <- strike
+    ft <- compose(
+      flextable(data.frame(a = "x")), i = 1, j = "a",
+      value = as_paragraph(as_chunk("ESSAI", props = p))
+    )
+    g <- gen_grob(ft)
+    pdf(NULL)
+    on.exit(dev.off())
+    grid::grid.newpage()
+    grid::grid.draw(g)
+    grid::grid.force()
+    grid::grid.grab()
+  }
+  expect_length(struck_names(mk(TRUE)), 1)
+  expect_length(struck_names(mk(FALSE)), 0)
+})
