@@ -64,6 +64,14 @@
 
 ### issues
 
+- `footnote(inline = TRUE)` adds the notes to the last footer line only
+  if that line already holds notes (its text starts with a superscript)
+  or is empty. Any other line, a source or a total, is left alone and
+  the notes get a line of their own: they were glued to it
+  (`"Source : comptaaPrix HT."`). The separator `sep` now goes between
+  the notes and no longer after the last one (`"aPrix HT.; bRupture."`
+  instead of `"aPrix HT.; bRupture.; "`).
+
 - the documentation of `set_flextable_defaults(table.layout = )` said
   the default was ‘autofit’; it is ‘fixed’.
 
