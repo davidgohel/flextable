@@ -56,12 +56,12 @@ head(x)
 #> 5 header       1      Species         center    NA     NA             0
 #> 6 header       2 Sepal.Length         center    NA     NA             0
 #>   margin.top margin.left margin.right border.width.bottom border.width.top
-#> 1          0           0            0                 0.0              1.5
-#> 2          0           0            0                 0.0              1.5
-#> 3          0           0            0                 0.0              1.5
-#> 4          0           0            0                 0.0              1.5
-#> 5          0           0            0                 0.0              1.5
-#> 6          0           0            0                 1.5              0.0
+#> 1          0           0            0                0.75             1.50
+#> 2          0           0            0                0.75             1.50
+#> 3          0           0            0                0.75             1.50
+#> 4          0           0            0                0.75             1.50
+#> 5          0           0            0                0.75             1.50
+#> 6          0           0            0                1.50             0.75
 #>   border.width.left border.width.right border.color.bottom border.color.top
 #> 1                 0                  0             #666666          #666666
 #> 2                 0                  0             #666666          #666666

@@ -156,6 +156,12 @@
   as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device
   ([\#739](https://github.com/davidgohel/flextable/issues/739)).
 
+- The help page of
+  [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md)
+  explains how to align numbers on their decimal mark in Word and RTF
+  ([\#549](https://github.com/davidgohel/flextable/issues/549),
+  [\#635](https://github.com/davidgohel/flextable/issues/635)).
+
 ## flextable 0.10.5
 
 CRAN release: 2026-11-19

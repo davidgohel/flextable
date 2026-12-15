@@ -4,6 +4,17 @@ Define tabulation marks configuration. Specifying the positions and
 types of tabulation marks in table paragraphs helps organize content,
 especially in clinical tables, by aligning numbers properly.
 
+These positions and types are only used in Word and RTF outputs.
+
+To align numbers on their decimal mark, the cells must be left aligned
+(numeric columns are right aligned by default, see
+[`align()`](https://davidgohel.github.io/flextable/dev/reference/align.md)).
+If the decimal tab is the only tab of the cell, do not add `\t` to the
+content: 'Word' aligns the number by itself. With several tabs, add one
+`\t` per tab, as in the example. See the section "Decimal tabs in a
+table cell" of
+[`officer::fp_tabs()`](https://davidgohel.github.io/officer/reference/fp_tabs.html).
+
 ## Usage
 
 ``` r
