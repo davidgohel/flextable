@@ -27,6 +27,15 @@ Define tabulation marks configuration.
 Specifying the positions and types of tabulation marks in table
 paragraphs helps organize content, especially in clinical tables,
 by aligning numbers properly.
+
+These positions and types are only used in Word and RTF outputs.
+
+To align numbers on their decimal mark, the cells must be left aligned
+(numeric columns are right aligned by default, see \code{\link[=align]{align()}}). If the
+decimal tab is the only tab of the cell, do not add \verb{\\t} to the content:
+'Word' aligns the number by itself. With several tabs, add one \verb{\\t} per
+tab, as in the example. See the section "Decimal tabs in a table cell" of
+\code{\link[officer:fp_tabs]{officer::fp_tabs()}}.
 }
 \examples{
 library(officer)

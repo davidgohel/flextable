@@ -106,6 +106,8 @@ height of the font whatever the letters, as in HTML and Word.
 devices that draw text as measured. Cairo devices round the width of each
 character, so that text drifts as it gets longer; use a 'ragg', 'svglite'
 or 'ggiraph' device (#739).
+- The help page of `tab_settings()` explains how to align numbers on their
+decimal mark in Word and RTF (#549, #635).
 
 # flextable 0.10.5
 
