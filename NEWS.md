@@ -108,6 +108,9 @@ character, so that text drifts as it gets longer; use a 'ragg', 'svglite'
 or 'ggiraph' device (#739).
 - The help page of `tab_settings()` explains how to align numbers on their
 decimal mark in Word and RTF (#549, #635).
+- HTML and PDF: an equation with `\tag{}` stopped the rendering of the table
+("\tag works only in display equations", "\tag not allowed here"). The
+equation is now displayed, without its number.
 
 # flextable 0.10.5
 

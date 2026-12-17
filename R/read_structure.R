@@ -529,6 +529,18 @@ display_style_tex <- function(x, display = TRUE) {
   ifelse(display, paste0("\\displaystyle ", x), x)
 }
 
+# LaTeX of the equations without `\tag{}` and `\tag*{}`: KaTeX and LaTeX
+# stop with an error on them in inline mode, the one used for the cells of a
+# table. The braces can be nested; `\\tag{}` is a line break followed by text.
+drop_equation_tag <- function(x) {
+  gsub(
+    "(?<!\\\\)((?:\\\\\\\\)*)\\\\tag\\*?\\s*(\\{(?:[^{}\\\\]|\\\\.|(?2))*\\})",
+    "\\1",
+    x,
+    perl = TRUE
+  )
+}
+
 has_equation_size <- function() {
   requireNamespace("equatags", quietly = TRUE) &&
     "equation_size" %in% getNamespaceExports("equatags")

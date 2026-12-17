@@ -132,7 +132,7 @@ runs_as_html <- function(x, chunk_data = information_data_chunk(x)) {
           "<span class=\"%s\">%s</span>",
           .SD$classname,
           transform_mathjax(
-            display_style_tex(.SD$eq_data, .SD$.eq_display),
+            display_style_tex(drop_equation_tag(.SD$eq_data), .SD$.eq_display),
             to = "html"
           )
         )
@@ -263,7 +263,7 @@ runs_as_latex <- function(
     runs_types_lst$is_equation == TRUE,
     c("txt") := list(paste0(
       "$",
-      display_style_tex(.SD$eq_data, .SD$.eq_display),
+      display_style_tex(drop_equation_tag(.SD$eq_data), .SD$.eq_display),
       "$"
     ))
   ]

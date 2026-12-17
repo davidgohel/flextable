@@ -16,6 +16,25 @@ test_that("HTML equations use the display style", {
   expect_match(str, "\\displaystyle \\frac{a}{b}", fixed = TRUE)
 })
 
+test_that("an equation with a tag is written in HTML and LaTeX without its number", {
+  drop <- flextable:::drop_equation_tag
+  expect_equal(drop("a = b \\tag{1}"), "a = b ")
+  expect_equal(drop("a \\tag*{\\text{eq. {1}}} b"), "a  b")
+  expect_equal(drop("a \\\\\\tag{1}"), "a \\\\")
+  expect_equal(drop("a \\\\tag{1}"), "a \\\\tag{1}")
+  expect_equal(drop(c("\\frac{a}{b}", NA)), c("\\frac{a}{b}", NA))
+
+  ft <- flextable(data.frame(eq = "\\frac{a}{b} \\tag{1}"))
+  ft <- mk_par(ft, j = "eq", value = as_paragraph(as_equation(eq, width = 1, height = 0.5)))
+  str <- flextable:::gen_raw_latex(ft)
+  expect_match(str, "$\\displaystyle \\frac{a}{b} $", fixed = TRUE)
+
+  skip_if_not_installed("equatags")
+  str <- flextable:::gen_raw_html(ft)
+  expect_match(str, "\\frac{a}{b}", fixed = TRUE)
+  expect_no_match(str, "\\tag", fixed = TRUE)
+})
+
 test_that("Word and PowerPoint equations use the display style", {
   skip_if_not_installed("equatags")
   ft <- flextable(data.frame(eq = "\\sum_{i=1}^{n} x_i"))

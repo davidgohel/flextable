@@ -323,12 +323,18 @@ test_that("a struck-through text gets a segment in the grob", {
       value = as_paragraph(as_chunk("ESSAI", props = p))
     )
     g <- gen_grob(ft)
-    pdf(NULL)
-    on.exit(dev.off())
-    grid::grid.newpage()
-    grid::grid.draw(g)
-    grid::grid.force()
-    grid::grid.grab()
+    officer::plot_in_png(
+      code = {
+        grid::grid.newpage()
+        grid::grid.draw(g)
+        grid::grid.force()
+        drawn <- grid::grid.grab()
+      },
+      width = 3,
+      height = 2,
+      path = withr::local_tempfile(fileext = ".png")
+    )
+    drawn
   }
   expect_length(struck_names(mk(TRUE)), 1)
   expect_length(struck_names(mk(FALSE)), 0)
