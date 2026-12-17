@@ -162,6 +162,10 @@
   ([\#549](https://github.com/davidgohel/flextable/issues/549),
   [\#635](https://github.com/davidgohel/flextable/issues/635)).
 
+- HTML and PDF: an equation with `\tag{}` stopped the rendering of the
+  table (“works only in display equations”, “not allowed here”). The
+  equation is now displayed, without its number.
+
 ## flextable 0.10.5
 
 CRAN release: 2026-11-19

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.019</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.020</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,6 +66,7 @@
 <li><p>LaTeX: highlighted text has no margin around it anymore, and the height of the font whatever the letters, as in HTML and Word.</p></li>
 <li><p><code><a href="../reference/gen_grob.html">gen_grob()</a></code> documentation: <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code> is no longer listed among the devices that draw text as measured. Cairo devices round the width of each character, so that text drifts as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device (<a href="https://github.com/davidgohel/flextable/issues/739" class="external-link">#739</a>).</p></li>
 <li><p>The help page of <code><a href="../reference/tab_settings.html">tab_settings()</a></code> explains how to align numbers on their decimal mark in Word and RTF (<a href="https://github.com/davidgohel/flextable/issues/549" class="external-link">#549</a>, <a href="https://github.com/davidgohel/flextable/issues/635" class="external-link">#635</a>).</p></li>
+<li><p>HTML and PDF: an equation with <code>\tag{}</code> stopped the rendering of the table (“works only in display equations”, “not allowed here”). The equation is now displayed, without its number.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
