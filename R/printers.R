@@ -1006,7 +1006,9 @@ save_as_docx <- function(
       # the table starts the page; body_add_flextable() adds the hidden
       # paragraph that separates it from the previous table
       value$properties$opts_word$page_break_before <- TRUE
-    } else {
+    } else if (i > 1L) {
+      # an empty paragraph keeps two tables apart, Word merges them when
+      # they touch; the first table has nothing to be kept apart from
       z <- body_add_par(z, "")
     }
     z <- body_add_flextable(z, value, align = align)
@@ -1206,6 +1208,10 @@ save_as_rtf <- function(
           )
         )
       )
+    } else if (!new_page && i > 1L) {
+      # an empty paragraph keeps two tables apart, as in save_as_docx():
+      # without it the second one starts on the last border of the first
+      z <- rtf_add(z, fpar(""))
     }
     z <- rtf_add(z, value)
   }

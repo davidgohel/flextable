@@ -41,6 +41,17 @@ higher.
 
 ## issues
 
+- `save_as_docx()` no longer starts the document with an empty paragraph.
+It put one before every table, the first included, so that the first table
+began one empty line (about 14 points) below the top of the page, where
+`save_as_rtf()` puts it at the top. Tables after the first are still
+separated by an empty paragraph, without which Word joins two tables that
+touch.
+
+- `save_as_rtf()` separates two tables with an empty paragraph, as
+`save_as_docx()` does: without titles or `page_break_before`, the second
+table started on the bottom border of the first, and the two read as one.
+
 - `gen_grob()`, `save_as_image()` and `plot()` draw struck-through text: the
 strike was never passed to the grid output, so a struck text came out
 plain. A segment is drawn across the text at half the height of its lower

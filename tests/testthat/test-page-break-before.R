@@ -82,3 +82,31 @@ test_that("save_as_docx() and save_as_rtf() put each table on its own page", {
   expect_identical(count("\\pagebb", rtf), 2L)
   expect_identical(count("\\v\\fs2", rtf), 0L)
 })
+
+test_that("save_as_docx() starts with the first table, and keeps tables apart", {
+  fts <- list(flextable(head(iris, 2)), flextable(head(cars, 2)))
+  docx <- save_as_docx(values = fts, path = tempfile(fileext = ".docx"))
+  body <- xml2::xml_find_first(
+    officer::docx_body_xml(officer::read_docx(docx)),
+    "w:body"
+  )
+  kinds <- xml2::xml_name(xml2::xml_children(body))
+  # no empty paragraph before the first table, one between the two
+  expect_identical(kinds, c("tbl", "p", "tbl", "sectPr"))
+})
+
+test_that("save_as_rtf() keeps two tables apart with a paragraph", {
+  fts <- list(flextable(head(iris, 2)), flextable(head(cars, 2)))
+  rtf <- paste(
+    readLines(save_as_rtf(values = fts, path = tempfile(fileext = ".rtf")), warn = FALSE),
+    collapse = "\n"
+  )
+  # what lies between the last row of the first table and the first row
+  # of the second
+  ends <- gregexpr("\\row", rtf, fixed = TRUE)[[1]]
+  starts <- gregexpr("\\trowd", rtf, fixed = TRUE)[[1]]
+  first_of_second <- starts[starts > ends[3]][1]
+  between <- substr(rtf, ends[3], first_of_second)
+  # \par itself, not \pard: a control word ends at the first non-letter
+  expect_match(between, "\\\\par(?![a-z])", perl = TRUE)
+})
