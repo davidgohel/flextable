@@ -64,6 +64,20 @@
 
 ### issues
 
+- [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
+  no longer starts the document with an empty paragraph. It put one
+  before every table, the first included, so that the first table began
+  one empty line (about 14 points) below the top of the page, where
+  [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
+  puts it at the top. Tables after the first are still separated by an
+  empty paragraph, without which Word joins two tables that touch.
+
+- [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
+  separates two tables with an empty paragraph, as
+  [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
+  does: without titles or `page_break_before`, the second table started
+  on the bottom border of the first, and the two read as one.
+
 - [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md),
   [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
   and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draw
