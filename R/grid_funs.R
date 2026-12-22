@@ -546,8 +546,12 @@ grid_data_add_chunk_info <- function(grid_data, x, autowidths, wrapping) {
   is_raster <- is_text <- txt <- is_newline <- is_space <-
     is_superscript <- is_subscript <- angle <- NULL
 
-  # remove empty text
-  chunk_data <- chunk_data[!((is_text) & txt %in% ""), , drop = FALSE]
+  # remove empty text, and chunks without text: a Word field has none, and
+  # nothing in a drawing computes it
+  chunk_data <- chunk_data[
+    !((is_text) & (is.na(txt) | txt %in% "")), ,
+    drop = FALSE
+  ]
 
   # remove breaks and tabs from superscript/subscript
   chunk_data[,

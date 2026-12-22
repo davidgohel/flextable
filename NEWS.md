@@ -41,6 +41,10 @@ higher.
 
 ## issues
 
+- `save_as_image()` and `gen_grob()` no longer stop on a Word field
+(`as_word_field()`): "missing value where TRUE/FALSE needed". A field has no
+text, its width was measured as `NA`, and the line layout stopped on it. A
+drawing has no field to compute, so the field is left out, as in HTML.
 - `save_as_docx()` no longer starts the document with an empty paragraph.
 It put one before every table, the first included, so that the first table
 began one empty line (about 14 points) below the top of the page, where

@@ -339,3 +339,19 @@ test_that("a struck-through text gets a segment in the grob", {
   expect_length(struck_names(mk(TRUE)), 1)
   expect_length(struck_names(mk(FALSE)), 0)
 })
+
+test_that("a Word field is left out of a drawing, not an error", {
+  # a field has no text (`txt` is NA): measured, its width was NA, and
+  # layout_lines() stopped on `if (cur_width > available)`
+  ft <- flextable(data.frame(a = "x"))
+  ft <- compose(ft, j = "a", value = as_paragraph("before ", as_word_field("PAGE")))
+  expect_no_error(gr <- gen_grob(ft))
+  file <- tempfile(fileext = ".png")
+  expect_no_error(save_as_image(ft, path = file))
+  expect_true(file.exists(file))
+  file <- tempfile(fileext = ".svg")
+  save_as_image(ft, path = file)
+  svg <- paste(readLines(file), collapse = "")
+  expect_match(svg, "before", fixed = TRUE)
+  expect_false(grepl("PAGE", svg, fixed = TRUE))
+})
