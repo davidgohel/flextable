@@ -64,6 +64,15 @@
 
 ### issues
 
+- [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
+  and
+  [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
+  no longer stop on a Word field
+  ([`as_word_field()`](https://davidgohel.github.io/flextable/dev/reference/as_word_field.md)):
+  “missing value where TRUE/FALSE needed”. A field has no text, its
+  width was measured as `NA`, and the line layout stopped on it. A
+  drawing has no field to compute, so the field is left out, as in HTML.
+
 - [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
   no longer starts the document with an empty paragraph. It put one
   before every table, the first included, so that the first table began

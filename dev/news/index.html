@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.021</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.022</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="issues-0-10-6">issues<a class="anchor" aria-label="anchor" href="#issues-0-10-6"></a></h3>
-<ul><li><p><code><a href="../reference/save_as_docx.html">save_as_docx()</a></code> no longer starts the document with an empty paragraph. It put one before every table, the first included, so that the first table began one empty line (about 14 points) below the top of the page, where <code><a href="../reference/save_as_rtf.html">save_as_rtf()</a></code> puts it at the top. Tables after the first are still separated by an empty paragraph, without which Word joins two tables that touch.</p></li>
+<ul><li><p><code><a href="../reference/save_as_image.html">save_as_image()</a></code> and <code><a href="../reference/gen_grob.html">gen_grob()</a></code> no longer stop on a Word field (<code><a href="../reference/as_word_field.html">as_word_field()</a></code>): “missing value where TRUE/FALSE needed”. A field has no text, its width was measured as <code>NA</code>, and the line layout stopped on it. A drawing has no field to compute, so the field is left out, as in HTML.</p></li>
+<li><p><code><a href="../reference/save_as_docx.html">save_as_docx()</a></code> no longer starts the document with an empty paragraph. It put one before every table, the first included, so that the first table began one empty line (about 14 points) below the top of the page, where <code><a href="../reference/save_as_rtf.html">save_as_rtf()</a></code> puts it at the top. Tables after the first are still separated by an empty paragraph, without which Word joins two tables that touch.</p></li>
 <li><p><code><a href="../reference/save_as_rtf.html">save_as_rtf()</a></code> separates two tables with an empty paragraph, as <code><a href="../reference/save_as_docx.html">save_as_docx()</a></code> does: without titles or <code>page_break_before</code>, the second table started on the bottom border of the first, and the two read as one.</p></li>
 <li><p><code><a href="../reference/gen_grob.html">gen_grob()</a></code>, <code><a href="../reference/save_as_image.html">save_as_image()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draw struck-through text: the strike was never passed to the grid output, so a struck text came out plain. A segment is drawn across the text at half the height of its lower case letters, in its colour, also for superscripts, subscripts and text broken across lines.</p></li>
 <li><p>a text both underlined and struck through lost its underline in HTML and LaTeX: the strike replaced it (<code>text-decoration:line-through</code> alone, <code>\\sout{}</code> alone). Both are now written, <code>text-decoration:underline line-through</code> and <code>\\underline{\\sout{}}</code>, as Word, PowerPoint, RTF and Typst already did.</p></li>
