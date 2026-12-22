@@ -225,6 +225,7 @@ reference:
     - save_as_pptx
     - save_as_html
     - save_as_rtf
+    - save_as_xlsx
     - save_as_typst
     - save_as_image
 
@@ -250,6 +251,7 @@ reference:
     - body_replace_flextable_at_bkm
     - ph_with.flextable
     - rtf_add.flextable
+    - sheet_write_data.flextable
 
   - title: Other output formats
     desc: >

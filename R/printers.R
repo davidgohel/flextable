@@ -773,6 +773,7 @@ knit_print.flextable <- function(x, ...) {
     if (pandoc_version() < numeric_version("2.4")) {
       stop("pandoc version >= 2.4 required for printing flextable in pptx")
     }
+    warn_caption_left_out(x, "slide")
     str <- knit_to_pml(x)
     str <- asis_output(str)
   } else if (grepl("typst", opts_knit$get("rmarkdown.pandoc.to"))) {

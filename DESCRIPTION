@@ -1,7 +1,7 @@
 Type: Package
 Package: flextable
 Title: Functions for Tabular Reporting
-Version: 0.10.6.022
+Version: 0.10.6.028
 Authors@R: c(
     person("David", "Gohel", , "david.gohel@ardata.fr", role = c("aut", "cre")),
     person("ArData", role = "cph"),
@@ -43,7 +43,7 @@ Imports:
     grid,
     htmltools,
     knitr,
-    officer (>= 0.7.10),
+    officer (>= 0.7.10.071),
     ragg,
     rlang,
     rmarkdown (>= 2.0),
@@ -82,7 +82,7 @@ Suggests:
     xtable
 VignetteBuilder: 
     knitr
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Remotes:
     davidgohel/officer
 Config/testthat/edition: 3

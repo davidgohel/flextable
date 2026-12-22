@@ -43,6 +43,7 @@
 #' print(doc, target = fileout)
 ph_with.flextable <- function(x, value, location, ...) {
   stopifnot(inherits(x, "rpptx"))
+  warn_caption_left_out(value, "slide")
 
   value <- flextable_global$defaults$post_process_all(value)
   value <- flextable_global$defaults$post_process_pptx(value)

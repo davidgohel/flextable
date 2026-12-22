@@ -50,6 +50,7 @@ S3method(print,flextable)
 S3method(print,flextable_defaults)
 S3method(print,tabulator)
 S3method(rtf_add,flextable)
+S3method(sheet_write_data,flextable)
 S3method(summary,tabulator)
 S3method(to_html,flextable)
 S3method(to_rtf,flextable)
@@ -189,6 +190,7 @@ export(save_as_image)
 export(save_as_pptx)
 export(save_as_rtf)
 export(save_as_typst)
+export(save_as_xlsx)
 export(separate_header)
 export(set_caption)
 export(set_flextable_defaults)
@@ -364,6 +366,7 @@ importFrom(officer,
   rtf_doc,
   run_autonum,
   run_bookmark,
+  sheet_write_data,
   str_encode_to_rtf,
   table_colwidths,
   table_layout,

@@ -2,6 +2,22 @@
 
 ## new features
 
+- 'Excel' output: `save_as_xlsx()` writes tables to a workbook, one to a
+sheet, and `sheet_write_data()` adds one to a sheet of a workbook made with
+`officer::read_xlsx()`. Every cell is written as rich text, with the
+formatting of its content and of the cell (background, borders, alignments,
+text direction); merged cells are merged and the widths of the columns set.
+A sheet of 'Excel' has no caption: the caption of a table is left out, with a
+warning, and `save_as_xlsx()` names the sheet after the table. Numbers are written as they are displayed,
+as text, so that the decimal mark of the table is the one shown: they cannot
+be summed in 'Excel'. A cell holds text: a line break and a tab are written
+as the characters a cell shows, a link and markdown for Quarto (`as_qmd()`)
+keep their text, and an image, an equation or a field are left out; one
+warning names what was left out or lost. A column of the sheet that already
+has another width keeps it, and a warning names it; `widths = FALSE` leaves
+the widths of the sheet alone. A table may be named as the sheet of the
+template ("Feuil1"). Requires 'officer' 0.7.11.
+
 - `split_rows()`, `split_columns()` and `split_to_pages()` gain an argument
 `oversized` for the groups of rows higher than the page (and the columns
 wider than the page): by default they are kept whole and a single warning
@@ -32,6 +48,12 @@ height of the first page then of the next ones, for a first page that shares
 its space with a title.
 
 ## changes
+
+- PowerPoint: the caption of a table is left out with a warning, where it
+was left out silently. A caption is a notion of a document (Word, RTF, PDF,
+HTML): a slide has none, nor a sheet of 'Excel'. This applies to
+`ph_with()`, `save_as_pptx()` and R Markdown documents rendered to
+PowerPoint.
 
 - Typst: lines have the height of a line in Word, the line height of the
 font times the line spacing, as in the other outputs. Typst measured them

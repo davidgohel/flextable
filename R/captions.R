@@ -309,6 +309,26 @@ caption_bookdown_latex <- function(x) {
 # utils -----
 wp_ns_yes <- "<w:p xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\">"
 wp_ns_no <- "<w:p>"
+# A caption is a notion of a document (Word, RTF, PDF, HTML): a slide and a
+# workbook have none. It is left out of them, and a warning says so.
+warn_caption_left_out <- function(x, where = c("slide", "workbook")) {
+  if (!has_caption(x)) {
+    return(invisible())
+  }
+  where <- match.arg(where)
+  warning(
+    "The caption of the table is left out of the ",
+    where,
+    ": ",
+    if (where == "slide") {
+      "a slide has no caption. Its text can go in the title of the slide."
+    } else {
+      "a sheet of 'Excel' has no caption. save_as_xlsx() names the sheet after the table."
+    },
+    call. = FALSE
+  )
+}
+
 has_caption <- function(x) {
   has_it <- FALSE
   if (!is.null(x$caption$value)) {
@@ -324,7 +344,11 @@ has_autonum <- function(x) {
   }
   has_it
 }
-process_caption_fp_par <- function(x, keep_with_next, page_break_before = FALSE) {
+process_caption_fp_par <- function(
+  x,
+  keep_with_next,
+  page_break_before = FALSE
+) {
   if (!is.null(x$caption$fp_p)) {
     fp_p <- x$caption$fp_p
     if (x$caption$align_with_table) {

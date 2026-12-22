@@ -33,6 +33,7 @@ print(z, target = tempfile(fileext = ".rtf"))
 Other functions for officer integration:
 \code{\link[=body_add_flextable]{body_add_flextable()}},
 \code{\link[=body_replace_flextable_at_bkm]{body_replace_flextable_at_bkm()}},
-\code{\link[=ph_with.flextable]{ph_with.flextable()}}
+\code{\link[=ph_with.flextable]{ph_with.flextable()}},
+\code{\link[=sheet_write_data.flextable]{sheet_write_data.flextable()}}
 }
 \concept{officer_integration}
