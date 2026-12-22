@@ -4,6 +4,31 @@
 
 ### new features
 
+- ‘Excel’ output:
+  [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
+  writes tables to a workbook, one to a sheet, and
+  [`sheet_write_data()`](https://davidgohel.github.io/officer/reference/sheet_write_data.html)
+  adds one to a sheet of a workbook made with
+  [`officer::read_xlsx()`](https://davidgohel.github.io/officer/reference/read_xlsx.html).
+  Every cell is written as rich text, with the formatting of its content
+  and of the cell (background, borders, alignments, text direction);
+  merged cells are merged and the widths of the columns set. A sheet of
+  ‘Excel’ has no caption: the caption of a table is left out, with a
+  warning, and
+  [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
+  names the sheet after the table. Numbers are written as they are
+  displayed, as text, so that the decimal mark of the table is the one
+  shown: they cannot be summed in ‘Excel’. A cell holds text: a line
+  break and a tab are written as the characters a cell shows, a link and
+  markdown for Quarto
+  ([`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md))
+  keep their text, and an image, an equation or a field are left out;
+  one warning names what was left out or lost. A column of the sheet
+  that already has another width keeps it, and a warning names it;
+  `widths = FALSE` leaves the widths of the sheet alone. A table may be
+  named as the sheet of the template (“Feuil1”). Requires ‘officer’
+  0.7.11.
+
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
   [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   and
@@ -13,6 +38,7 @@
   whole and a single warning names them, `"keep"` keeps them silently,
   `"split"` cuts the groups of rows between their rows. They passed in
   silence, and the pages were higher or wider than asked.
+
 - [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   gains `group` (and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
@@ -21,6 +47,7 @@
   `"header"`. The groups of the header are nested, one level per header
   row: with `oversized = "split"`, a group too wide is cut along the
   groups of the next header row, then between its columns.
+
 - A table can start a new page in ‘Word’ and RTF documents:
   `set_table_properties(opts_word = list(page_break_before = TRUE))`
   sets the ‘Word’ paragraph option “Page break before” on its first row,
@@ -38,6 +65,7 @@
   starts a new page, for the pieces made by
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md).
   Requires ‘officer’ 0.7.10.
+
 - New
   [`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md):
   the height of each group of rows, the width of each group of columns
@@ -48,6 +76,7 @@
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
   measure them, to choose before splitting what to do with the groups
   that do not fit.
+
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
   and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md):
@@ -55,6 +84,14 @@
   the next ones, for a first page that shares its space with a title.
 
 ### changes
+
+- PowerPoint: the caption of a table is left out with a warning, where
+  it was left out silently. A caption is a notion of a document (Word,
+  RTF, PDF, HTML): a slide has none, nor a sheet of ‘Excel’. This
+  applies to
+  [`ph_with()`](https://davidgohel.github.io/officer/reference/ph_with.html),
+  [`save_as_pptx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_pptx.md)
+  and R Markdown documents rendered to PowerPoint.
 
 - Typst: lines have the height of a line in Word, the line height of the
   font times the line spacing, as in the other outputs. Typst measured

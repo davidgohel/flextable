@@ -43,4 +43,5 @@ body_replace_flextable_at_bkm(
 Other functions for officer integration:
 [`body_add_flextable()`](https://davidgohel.github.io/flextable/dev/reference/body_add_flextable.md),
 [`ph_with.flextable()`](https://davidgohel.github.io/flextable/dev/reference/ph_with.flextable.md),
-[`rtf_add.flextable()`](https://davidgohel.github.io/flextable/dev/reference/rtf_add.flextable.md)
+[`rtf_add.flextable()`](https://davidgohel.github.io/flextable/dev/reference/rtf_add.flextable.md),
+[`sheet_write_data.flextable()`](https://davidgohel.github.io/flextable/dev/reference/sheet_write_data.flextable.md)

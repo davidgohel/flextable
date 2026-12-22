@@ -404,6 +404,8 @@ HTML, RTF, TYPST or images (PNG, PDF, SVG).
   : Save flextable objects in an 'HTML' file
 - [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
   : Save flextable objects in an 'RTF' file
+- [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
+  : Save flextable objects in an 'Excel' file
 - [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
   : Save flextable objects in a Typst file
 - [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
@@ -442,6 +444,8 @@ package. Use body_add_flextable for Word, ph_with for PowerPoint.
   : Add a flextable into a PowerPoint slide
 - [`rtf_add(`*`<flextable>`*`)`](https://davidgohel.github.io/flextable/dev/reference/rtf_add.flextable.md)
   : Add a 'flextable' into an RTF document
+- [`sheet_write_data(`*`<flextable>`*`)`](https://davidgohel.github.io/flextable/dev/reference/sheet_write_data.flextable.md)
+  : Add a 'flextable' into a sheet of an 'Excel' workbook
 
 ## Other output formats
 
