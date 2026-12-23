@@ -4,6 +4,8 @@
 
 - PowerPoint: `tab_settings()` tab stops now apply; a single decimal tab
   aligns the same content as in Word.
+- Word, RTF and PowerPoint: a warning says when cells with tab stops are
+  not left aligned, where tab stops do not align anything.
 - Workbooks: `save_as_xlsx()` writes tables to a workbook, one per sheet, and
   `sheet_write_data()` adds one to a sheet of a workbook made with
   `officer::read_xlsx()`. Numbers are written as they are displayed, as

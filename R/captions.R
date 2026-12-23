@@ -534,6 +534,21 @@ warn_style_left_out <- function(
   ))
 }
 
+warn_tabs_not_left <- function(par_data, where) {
+  off <- !is.na(par_data$tabs) & nzchar(par_data$tabs) &
+    par_data$text.align %in% c("center", "right")
+  if (!any(off)) {
+    return(invisible())
+  }
+  warn_left_out(
+    paste0(
+      "Tab stops only align text in left-aligned cells in ", where,
+      "; some cells with tab stops are centered or right-aligned."
+    ),
+    hint = "Use `align(align = \"left\")` on them."
+  )
+}
+
 warn_left_out <- function(message, hint = NULL) {
   if (isFALSE(getOption("officer.left_out_warnings", TRUE))) {
     return(invisible())

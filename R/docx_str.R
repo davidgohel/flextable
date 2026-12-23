@@ -282,6 +282,7 @@ wml_rows <- function(
 
   # prepare paragraphs formatting properties
   paragraphs_properties <- information_data_paragraph(value)
+  warn_tabs_not_left(paragraphs_properties, "Word")
 
   # transform alignments for rotated text
   # and add them back to paragraphs_properties and cell_attributes

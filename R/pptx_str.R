@@ -166,6 +166,7 @@ gen_raw_pml <- function(
   chunk_data <- information_data_chunk(value)
   cell_attributes <- information_data_cell(value)
   par_attributes <- information_data_paragraph(value)
+  warn_tabs_not_left(par_attributes, "PowerPoint")
 
   # cell_attributes and par_attributes must be ordered identically
   new_pos <- ooxml_rotation_alignments(

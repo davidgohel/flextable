@@ -229,3 +229,13 @@ test_that("several tabs are written as they are in PowerPoint", {
   ft <- tab_settings(ft, j = 1, value = ts)
   expect_no_match(gen_raw_pml(ft), "<a:t>\t\t", fixed = TRUE)
 })
+
+test_that("tab stops in cells not left aligned are said", {
+  ft <- flextable(data.frame(x = c("1.5", "12.25")))
+  ft <- tab_settings(ft, j = 1, value = officer::fp_tabs(officer::fp_tab(pos = 1, style = "decimal")))
+  expect_no_warning(gen_raw_pml(ft), class = "officer_left_out")
+  ft <- align(ft, align = "right")
+  expect_warning(gen_raw_wml(ft), "left-aligned cells in Word", class = "officer_left_out")
+  expect_warning(gen_raw_pml(ft), "left-aligned cells in PowerPoint", class = "officer_left_out")
+  expect_warning(rtf_rows(ft), "left-aligned cells in RTF", class = "officer_left_out")
+})
