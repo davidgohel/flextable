@@ -11,3 +11,5 @@ revdep
 
 /.quarto/
 **/*.quarto_ipynb
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds
