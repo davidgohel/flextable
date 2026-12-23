@@ -6,7 +6,7 @@ test_that("row height is valid", {
   doc <- ph_with(doc, value = ft, location = ph_location_type(type = "body"))
   doc <- print(doc, target = pptx_file)
 
-  main_folder <- file.path(getwd(), "pptx_folder")
+  main_folder <- tempfile("pptx_folder")
   officer::unpack_folder(pptx_file, folder = main_folder)
 
   slide_file <- file.path(main_folder, "/ppt/slides/slide1.xml")
@@ -34,7 +34,7 @@ test_that("location is correct", {
   doc <- ph_with(doc, value = ft, location = ph_location(left = 0, top = 0))
   doc <- print(doc, target = pptx_file)
 
-  main_folder <- file.path(getwd(), "pptx_folder")
+  main_folder <- tempfile("pptx_folder")
   unpack_folder(file = pptx_file, folder = main_folder)
 
   slide_file <- file.path(main_folder, "/ppt/slides/slide1.xml")

@@ -9,7 +9,7 @@ save_as_docx(
   values = NULL,
   path,
   pr_section = NULL,
-  align = "center",
+  align = NULL,
   page_break_before = FALSE
 )
 }
@@ -25,7 +25,10 @@ used as titles. If provided, argument \code{...} will be ignored.}
 \item{pr_section}{a \link[officer:prop_section]{officer::prop_section} object that can be used to define page
 layout such as orientation, width and height.}
 
-\item{align}{left, center (default) or right.}
+\item{align}{\code{NULL} (default), or left, center or right. Each table is
+placed as its own alignment says, set with \code{set_table_properties(align = )}
+and centred by default (\code{set_flextable_defaults(table_align = )}); a value
+given here replaces it for every table of the document.}
 
 \item{page_break_before}{if TRUE, each table but the first starts a new
 page; with titles, the title starts the page and stays with its table.

@@ -108,6 +108,10 @@ rtf_cells <- function(value, cell_data, layout = "fixed") {
 
 
 rtf_rows <- function(value, page_break_before = isTRUE(value$properties$opts_word$page_break_before)) {
+  chunk_data <- information_data_chunk(value)
+  warn_left_out_transparency(value, "RTF", chunk_data)
+  warn_layout_left_out(value, "RTF")
+  warn_style_left_out(value, "RTF", lost = c("script fonts", "paragraph border", "cell margins"), chunk_data = chunk_data)
   # prepare cells formatting properties and add span information
   cell_attributes <- information_data_cell(value)
   span_data <- fortify_span(value)
@@ -133,7 +137,7 @@ rtf_rows <- function(value, page_break_before = isTRUE(value$properties$opts_wor
   cell_attributes$vertical.align <- new_pos$valign
 
   # get runs in wml format and get hyperlinks and images information
-  run_data <- runs_as_rtf(value, chunk_data = information_data_chunk(value))
+  run_data <- runs_as_rtf(value, chunk_data = chunk_data)
   cell_data <- rtf_cells(
     value,
     cell_attributes,

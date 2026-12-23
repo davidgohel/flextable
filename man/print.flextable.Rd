@@ -4,7 +4,7 @@
 \alias{print.flextable}
 \title{Print a flextable}
 \usage{
-\method{print}{flextable}(x, preview = "html", align = "center", ...)
+\method{print}{flextable}(x, preview = "html", align = NULL, ...)
 }
 \arguments{
 \item{x}{a 'flextable' object, see \link{flextable-package} to learn how to create
@@ -13,7 +13,9 @@
 \item{preview}{preview type, one of c("html", "pptx", "docx", "rtf", "pdf, "log").
 When \code{"log"} is used, a description of the flextable is printed.}
 
-\item{align}{left, center (default) or right. Only for docx/html/pdf.}
+\item{align}{\code{NULL} (default), or left, center or right, for the
+"html", "docx" and "pdf" previews. The table is placed as its own alignment says
+(\code{set_table_properties(align = )}); a value given here replaces it.}
 
 \item{...}{arguments for 'pdf_document' call when preview is "pdf".}
 }

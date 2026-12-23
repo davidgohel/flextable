@@ -161,6 +161,9 @@ gen_raw_pml <- function(
   cx = 0,
   cy = 0
 ) {
+  warn_layout_left_out(value, "PowerPoint", autofit = TRUE)
+  warn_style_left_out(value, "PowerPoint", lost = c("paragraph border", "paragraph shading", "tab stops"))
+  chunk_data <- information_data_chunk(value)
   cell_attributes <- information_data_cell(value)
   par_attributes <- information_data_paragraph(value)
 
@@ -178,7 +181,7 @@ gen_raw_pml <- function(
   # size, whatever the font; Word by the line spacing times the line height
   # of the font (1.15 em for Arial): the line spacing written is scaled so
   # that lines are spaced as in Word (and gen_grob(), HTML, autofit())
-  lh <- paragraph_line_heights(information_data_chunk(value))
+  lh <- paragraph_line_heights(chunk_data)
   if (!is.null(lh)) {
     key <- function(d) paste(d$.part, d$.row_id, d$.col_id, sep = "\r")
     factor <- lh$lh[match(key(par_attributes), key(lh))] / 1.2
@@ -207,7 +210,7 @@ gen_raw_pml <- function(
   cell_attributes[, c("padding.bottom", "padding.top") := NULL]
   setDF(cell_attributes)
 
-  txt_data <- runs_as_pml(value)
+  txt_data <- runs_as_pml(value, txt_data = chunk_data)
   par_data <- ooxml_ppr(par_attributes, type = "pml")
   span_data <- pml_spans(value)
   cell_data <- pml_cells(value, cell_attributes)

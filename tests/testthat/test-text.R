@@ -1,12 +1,11 @@
 ft1 <- flextable(data.frame(a = "1 < 3", stringsAsFactors = FALSE))
 
-get_xml_doc <- function(tab, main_folder = "docx_folder") {
+get_xml_doc <- function(tab, main_folder = tempfile("docx_folder")) {
   docx_file <- tempfile(fileext = ".docx")
   doc <- read_docx()
   doc <- body_add_flextable(doc, value = tab)
   print(doc, target = docx_file)
 
-  main_folder <- file.path(getwd(), main_folder)
   unlink(main_folder, recursive = TRUE, force = TRUE)
 
   unpack_folder(file = docx_file, folder = main_folder)
@@ -14,14 +13,13 @@ get_xml_doc <- function(tab, main_folder = "docx_folder") {
   read_xml(doc_file)
 }
 
-get_xml_ppt <- function(tab, main_folder = "pptx_folder") {
+get_xml_ppt <- function(tab, main_folder = tempfile("pptx_folder")) {
   pptx_file <- tempfile(fileext = ".pptx")
   doc <- read_pptx()
   doc <- add_slide(doc, layout = "Title and Content", master = "Office Theme")
   doc <- ph_with(doc, tab, location = ph_location_type(type = "body"))
   print(doc, target = pptx_file)
 
-  main_folder <- file.path(getwd(), main_folder)
   unlink(main_folder, recursive = TRUE, force = TRUE)
   unpack_folder(file = pptx_file, folder = main_folder)
   doc_file <- file.path(main_folder, "/ppt/slides/slide1.xml")
@@ -29,7 +27,7 @@ get_xml_ppt <- function(tab, main_folder = "pptx_folder") {
 }
 
 test_that("docx - string are html encoded", {
-  main_folder <- "docx_folder"
+  main_folder <- tempfile("docx_folder")
 
   doc <- get_xml_doc(tab = ft1, main_folder = main_folder)
   text_ <- xml_text(xml_find_first(
@@ -42,7 +40,7 @@ test_that("docx - string are html encoded", {
 })
 
 test_that("pptx - string are html encoded", {
-  main_folder <- "pptx_folder"
+  main_folder <- tempfile("pptx_folder")
 
   doc <- get_xml_ppt(tab = ft1, main_folder = main_folder)
   text_ <- xml_text(xml_find_first(
@@ -257,6 +255,21 @@ test_that("highlight", {
   expect_match(rtf_str[1], "%ftshading:red%", fixed = TRUE)
   expect_match(rtf_str[2], "%ftshading:yellow%", fixed = TRUE)
   expect_match(rtf_str[3], "%ftshading:purple%", fixed = TRUE)
+})
+
+test_that("a highlight of any colour is written to RTF as character shading", {
+  # "#FFFF00" stopped save_as_rtf() where "yellow" passed: 'officer' wrote
+  # a highlight, which Word rounds to 16 colours, and refused the others
+  ft <- flextable(data.frame(a = c("x", "y", "z")))
+  ft <- highlight(ft, i = 1, j = "a", color = "#FFFF00")
+  ft <- highlight(ft, i = 2, j = "a", color = "#FFCC99")
+  ft <- highlight(ft, i = 3, j = "a", color = "#FFFFFF00")
+  path <- tempfile(fileext = ".rtf")
+  expect_no_error(save_as_rtf(ft, path = path))
+  rtf <- paste(readLines(path, warn = FALSE), collapse = "")
+  shaded <- gregexpr("\\chshdng0\\chcbpat", rtf, fixed = TRUE)[[1]]
+  expect_length(shaded, 2)
+  expect_no_match(rtf, "highlight", fixed = TRUE)
 })
 
 test_that("as_bracket", {

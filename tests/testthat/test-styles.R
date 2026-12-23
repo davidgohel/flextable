@@ -21,7 +21,7 @@ test_that("shortcut functions", {
   doc <- body_add_flextable(doc, value = ft)
   doc <- print(doc, target = docx_file)
 
-  main_folder <- file.path(getwd(), "docx_folder")
+  main_folder <- tempfile("docx_folder")
   unpack_folder(file = docx_file, folder = main_folder)
 
   doc_file <- file.path(main_folder, "/word/document.xml")

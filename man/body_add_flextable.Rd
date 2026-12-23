@@ -19,12 +19,10 @@ body_add_flextable(
 
 \item{value}{\code{flextable} object}
 
-\item{align}{left, center (default) or right.
-The \code{align} parameter is still supported for the time being, but
-we recommend using \code{set_flextable_defaults(table_align = "center")} instead
-that will set this default alignment for all flextables during
-the R session, or to define alignement for each table with
-\code{set_table_properties(align = "center")}.}
+\item{align}{\code{NULL} (default), or left, center or right. A table is
+placed as its own alignment says, set with \code{set_table_properties(align = )}
+and centred by default (\code{set_flextable_defaults(table_align = )}); a value
+given here replaces it, in this document only.}
 
 \item{pos}{where to add the flextable relative to the cursor,
 one of "after", "before", "on" (end of line).}

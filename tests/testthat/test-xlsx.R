@@ -193,3 +193,44 @@ test_that("a slide has no caption either: left out, with a warning", {
     path = tempfile(fileext = ".pptx")
   ))
 })
+
+test_that("what is left out has the classes of flextable and officer", {
+  ft <- set_caption(flextable(data.frame(a = 1)), "Table 1")
+  f <- tempfile(fileext = ".xlsx")
+  expect_warning(save_as_xlsx(ft, path = f), class = "flextable_left_out")
+  expect_warning(save_as_xlsx(ft, path = f), class = "officer_left_out")
+  expect_warning(save_as_xlsx(ft, path = f), "Silence with")
+  withr::local_options(officer.left_out_warnings = FALSE)
+  expect_no_warning(save_as_xlsx(ft, path = f))
+})
+
+test_that("a field left out of HTML, LaTeX, Typst, a slide or a drawing is said", {
+  ft <- flextable(data.frame(a = "x"))
+  ft <- compose(ft, j = "a", value = as_paragraph("p. ", as_word_field("PAGE")))
+  expect_warning(
+    gen_raw_html(ft),
+    "in HTML: field \\(1\\)",
+    class = "flextable_left_out"
+  )
+  expect_warning(
+    gen_raw_latex(ft),
+    "in LaTeX: field",
+    class = "flextable_left_out"
+  )
+  expect_warning(
+    gen_raw_typst(ft),
+    "in Typst: field",
+    class = "flextable_left_out"
+  )
+  expect_warning(
+    gen_grob(ft),
+    "in a drawing: field",
+    class = "flextable_left_out"
+  )
+  doc <- add_slide(officer::read_pptx())
+  expect_warning(
+    ph_with(doc, ft, location = officer::ph_location_type("body")),
+    "in PowerPoint: field",
+    class = "officer_left_out"
+  )
+})

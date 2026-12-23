@@ -15,12 +15,10 @@
 #' (default) or after the table (use `FALSE`).
 #' @param x an rdocx object
 #' @param value `flextable` object
-#' @param align left, center (default) or right.
-#' The `align` parameter is still supported for the time being, but
-#' we recommend using `set_flextable_defaults(table_align = "center")` instead
-#' that will set this default alignment for all flextables during
-#' the R session, or to define alignement for each table with
-#' `set_table_properties(align = "center")`.
+#' @param align `NULL` (default), or left, center or right. A table is
+#' placed as its own alignment says, set with `set_table_properties(align = )`
+#' and centred by default (`set_flextable_defaults(table_align = )`); a value
+#' given here replaces it, in this document only.
 #' @param split set to TRUE if you want to activate Word
 #' option 'Allow row to break across pages'.
 #' This argument is still supported for the time being, but

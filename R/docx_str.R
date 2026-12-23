@@ -266,7 +266,8 @@ wml_rows <- function(
   value,
   split = FALSE,
   repeat_headers = TRUE,
-  page_break_before = FALSE
+  page_break_before = FALSE,
+  chunk_data = information_data_chunk(value)
 ) {
   # prepare cells formatting properties and add span information
   cell_attributes <- information_data_cell(value)
@@ -293,7 +294,7 @@ wml_rows <- function(
   cell_attributes$vertical.align <- new_pos$valign
 
   # get runs in wml format and get hyperlinks and images information
-  run_data <- runs_as_wml(value, txt_data = information_data_chunk(value))
+  run_data <- runs_as_wml(value, txt_data = chunk_data)
 
   # Equations alone in their paragraph are displayed by Word in display
   # style, aligned by the justification of their math paragraph (centered by
@@ -444,6 +445,8 @@ gen_raw_wml <- function(
   ...,
   page_break_before = isTRUE(x$properties$opts_word$page_break_before)
 ) {
+  chunk_data <- information_data_chunk(x)
+  warn_left_out_transparency(x, "Word", chunk_data)
   align <- x$properties$align
 
   align <- match.arg(align, c("center", "left", "right"), several.ok = FALSE)
@@ -495,7 +498,8 @@ gen_raw_wml <- function(
     value = x,
     split = x$properties$opts_word$split,
     repeat_headers = x$properties$opts_word$repeat_headers,
-    page_break_before = page_break_before
+    page_break_before = page_break_before,
+    chunk_data = chunk_data
   )
   out <- paste0(out, tab_str, "</w:tbl>")
 

@@ -331,29 +331,16 @@ fortify_content <- function(
   expand_special_chars = TRUE
 ) {
   if (isTRUE(expand_special_chars)) {
-    x$data[] <- lapply(x$data, expand_special_char, what = "\n", with = "<br>")
-    x$data[] <- lapply(x$data, expand_special_char, what = "\t", with = "<tab>")
+    split <- vapply(x$data, function(d) any(grepl("[\n\t]", d$txt)), NA)
+    if (any(split)) {
+      x$data[split] <- lapply(x$data[split], expand_special_char, what = "\n", with = "<br>")
+      x$data[split] <- lapply(x$data[split], expand_special_char, what = "\t", with = "<tab>")
+    }
   }
 
-  row_id <- unlist(mapply(
-    function(rows, data) {
-      rep(rows, nrow(data))
-    },
-    rows = rep(seq_len(nrow(x$data)), ncol(x$data)),
-    x$data,
-    SIMPLIFY = FALSE,
-    USE.NAMES = FALSE
-  ))
-
-  .col_id <- unlist(mapply(
-    function(columns, data) {
-      rep(columns, nrow(data))
-    },
-    columns = rep(x$keys, each = nrow(x$data)),
-    x$data,
-    SIMPLIFY = FALSE,
-    USE.NAMES = FALSE
-  ))
+  chunks <- vapply(x$data, nrow, 1L)
+  row_id <- rep(rep(seq_len(nrow(x$data)), ncol(x$data)), chunks)
+  .col_id <- rep(rep(x$keys, each = nrow(x$data)), chunks)
 
   out <- rbindlist(
     apply(x$data, 2, function(col) {
@@ -484,6 +471,9 @@ equation_display <- function(dat) {
     return(rep(FALSE, n))
   }
   is_eq <- !is.na(dat$eq_data)
+  if (!any(is_eq)) {
+    return(is_eq)
+  }
   not_na <- function(name) {
     if (name %in% names(dat)) !is.na(dat[[name]]) else rep(FALSE, n)
   }

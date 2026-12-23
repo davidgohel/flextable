@@ -127,6 +127,9 @@ gen_grob <- function(
 ) {
   x <- flextable_global$defaults$post_process_all(x)
   x <- fix_border_issues(x)
+  warn_layout_left_out(x, "a drawing", autofit = TRUE)
+  chunk_data <- information_data_chunk(x, expand_special_chars = FALSE)
+  warn_style_left_out(x, "a drawing", lost = c("script fonts", "paragraph border", "paragraph shading", "tab stops", "indentation", "cell margins"), chunk_data = chunk_data)
 
   dots <- list(...)
   debug <- isTRUE(dots$debug)
@@ -154,7 +157,7 @@ gen_grob <- function(
   dat <- get_grid_data(x, autowidths, wrapping)
   dat <- grid_data_add_cell_info(dat, x)
   dat <- grid_data_add_par_info(dat, x)
-  dat <- grid_data_add_chunk_info(dat, x, autowidths, wrapping)
+  dat <- grid_data_add_chunk_info(dat, x, autowidths, wrapping, chunk_data)
   setorderv(dat, cols = c("row_index", "col_index"))
 
   # create grob

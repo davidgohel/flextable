@@ -208,7 +208,6 @@ to_wml.flextable <- function(x, ...) {
   gen_raw_wml(x)
 }
 
-
 #' @noRd
 #' @title flextable HTML string
 #' @description get a string for HTML output with pandoc.
@@ -246,7 +245,6 @@ knit_to_html <- function(x, bookdown = FALSE, quarto = FALSE) {
 
   table_str
 }
-
 
 #' @noRd
 #' @title flextable Office Open XML string for Word
@@ -508,13 +506,15 @@ knit_to_typst <- function(x, bookdown = FALSE, quarto = FALSE) {
 #' @template params_x
 #' @param preview preview type, one of c("html", "pptx", "docx", "rtf", "pdf, "log").
 #' When `"log"` is used, a description of the flextable is printed.
-#' @param align left, center (default) or right. Only for docx/html/pdf.
+#' @param align `NULL` (default), or left, center or right, for the
+#' "html", "docx" and "pdf" previews. The table is placed as its own alignment says
+#' (`set_table_properties(align = )`); a value given here replaces it.
 #' @param ... arguments for 'pdf_document' call when preview is "pdf".
 #' @family flextable_output_export
 #' @importFrom utils browseURL str
 #' @importFrom rmarkdown render pdf_document
 #' @importFrom officer read_pptx add_slide read_docx
-print.flextable <- function(x, preview = "html", align = "center", ...) {
+print.flextable <- function(x, preview = "html", align = NULL, ...) {
   if (is_in_pkgdown()) {
     return(htmltools_value(x, ft.align = align))
   } else if (!interactive() || "log" %in% preview) {
@@ -543,6 +543,9 @@ print.flextable <- function(x, preview = "html", align = "center", ...) {
     browseURL(file_out)
   } else if (preview == "pdf") {
     rmd <- tempfile(fileext = ".Rmd")
+    if (is.null(align)) {
+      align <- x$properties$align
+    }
     cat(
       sprintf("```{r echo=FALSE, ft.align=\"%s\"}\nx\n```\n", align),
       file = rmd
@@ -554,7 +557,6 @@ print.flextable <- function(x, preview = "html", align = "center", ...) {
 
   invisible(NULL)
 }
-
 
 #' @title Render flextable in knitr documents
 #' @description This function is called automatically by knitr to display
@@ -865,7 +867,6 @@ save_as_html <- function(
   invisible(path)
 }
 
-
 #' @export
 #' @importFrom officer ph_location_type
 #' @title Save flextable objects in a 'PowerPoint' file
@@ -913,7 +914,6 @@ save_as_pptx <- function(..., values = NULL, path) {
   invisible(path)
 }
 
-
 #' @export
 #' @title Save flextable objects in a 'Word' file
 #' @description sugar function to save flextable objects in an Word file.
@@ -924,7 +924,10 @@ save_as_pptx <- function(..., values = NULL, path) {
 #' @param path Word file to be created
 #' @param pr_section a [officer::prop_section] object that can be used to define page
 #' layout such as orientation, width and height.
-#' @param align left, center (default) or right.
+#' @param align `NULL` (default), or left, center or right. Each table is
+#' placed as its own alignment says, set with `set_table_properties(align = )`
+#' and centred by default (`set_flextable_defaults(table_align = )`); a value
+#' given here replaces it for every table of the document.
 #' @param page_break_before if TRUE, each table but the first starts a new
 #' page; with titles, the title starts the page and stays with its table.
 #' No blank page is left after a table that fills its page. See
@@ -960,7 +963,7 @@ save_as_docx <- function(
   values = NULL,
   path,
   pr_section = NULL,
-  align = "center",
+  align = NULL,
   page_break_before = FALSE
 ) {
   if (is.null(values)) {
@@ -1220,7 +1223,6 @@ save_as_rtf <- function(
   invisible(path)
 }
 
-
 #' @export
 #' @title Save a flextable in a 'png' or 'svg' file
 #' @description Save a flextable as a png or svg image.
@@ -1309,7 +1311,6 @@ save_as_image <- function(x, path, expand = 10, res = 200, ...) {
   path
 }
 
-
 #' @export
 #' @title Plot a flextable
 #' @description plots a flextable as a grid grob object
@@ -1350,7 +1351,6 @@ plot.flextable <- function(x, ...) {
   popViewport()
   invisible()
 }
-
 
 # utils ----
 is_in_bookdown <- function() {

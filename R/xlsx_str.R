@@ -12,23 +12,35 @@
 # one shown in the other outputs without them), and an image, an equation or
 # a field are left out. Attribute "lost" names what was left out, or lost
 # along, as officer names it, for one warning by the caller.
-chunks_as_fpar <- function(chunks, text_align = NA) {
-  types <- runs_types(chunks)
-  lost <- c(
-    rep("image", sum(types$is_raster)),
-    rep("equation", sum(types$is_equation)),
-    rep("field", sum(types$is_word_field)),
-    rep("link", sum(types$is_hlink))
+xlsx_fp_text <- function(chunk) {
+  va <- chunk$vertical.align
+  officer::fp_text_lite(
+    font.size = chunk$font.size,
+    italic = chunk$italic,
+    bold = chunk$bold,
+    underlined = chunk$underlined,
+    strike = chunk$strike,
+    color = chunk$color,
+    font.family = chunk$font.family,
+    vertical.align = if (va %in% c("superscript", "subscript")) va else "baseline"
   )
-  left_out <- types$is_equation | types$is_raster | types$is_word_field
+}
+
+chunks_as_fpar <- function(chunks, rows, fp_p, fp_texts, fp_t = officer::fp_text_lite()) {
+  lost <- c(
+    rep("image", sum(chunks$.is_raster[rows])),
+    rep("equation", sum(chunks$.is_equation[rows])),
+    rep("field", sum(chunks$.is_word_field[rows])),
+    rep("link", sum(chunks$.is_hlink[rows]))
+  )
   runs <- list()
-  for (i in seq_len(nrow(chunks))) {
-    if (left_out[i]) {
+  for (i in rows) {
+    if (chunks$.is_equation[i] || chunks$.is_raster[i] || chunks$.is_word_field[i]) {
       next
     }
-    txt <- if (types$is_soft_return[i]) {
+    txt <- if (chunks$.is_soft_return[i]) {
       "\n"
-    } else if (types$is_tab[i]) {
+    } else if (chunks$.is_tab[i]) {
       "\t"
     } else {
       chunks$txt[i]
@@ -36,29 +48,9 @@ chunks_as_fpar <- function(chunks, text_align = NA) {
     if (is.na(txt) || !nzchar(txt)) {
       next
     }
-    va <- chunks$vertical.align[i]
-    runs[[length(runs) + 1L]] <- officer::ftext(
-      txt,
-      officer::fp_text_lite(
-        font.size = chunks$font.size[i],
-        italic = chunks$italic[i],
-        bold = chunks$bold[i],
-        underlined = chunks$underlined[i],
-        strike = chunks$strike[i],
-        color = chunks$color[i],
-        font.family = chunks$font.family[i],
-        vertical.align = if (va %in% c("superscript", "subscript")) {
-          va
-        } else {
-          "baseline"
-        }
-      )
-    )
+    runs[[length(runs) + 1L]] <- officer::ftext(txt, fp_texts[[chunks$.style[i]]])
   }
-  fp_p <- officer::fp_par(
-    text.align = if (is.na(text_align)) "left" else text_align
-  )
-  out <- do.call(officer::fpar, c(runs, list(fp_p = fp_p)))
+  out <- do.call(officer::fpar, c(runs, list(fp_p = fp_p, fp_t = fp_t)))
   attr(out, "lost") <- lost
   out
 }
@@ -74,7 +66,7 @@ warn_left_out_of_cells <- function(lost) {
     sprintf("%s (%d)", names(counts), as.integer(counts)),
     collapse = ", "
   )
-  warning(
+  warn_left_out(paste0(
     "Left out of the cells of the workbook: ",
     kinds,
     ". ",
@@ -83,9 +75,8 @@ warn_left_out_of_cells <- function(lost) {
       ": an image or an equation goes in a drawing, with officer::sheet_add_drawing()."
     } else {
       "."
-    },
-    call. = FALSE
-  )
+    }
+  ))
 }
 
 # `start_row` and `start_col`, refused unless a cell of a sheet.
@@ -179,6 +170,12 @@ sheet_write_data.flextable <- function(
   ...
 ) {
   value <- flextable_global$defaults$post_process_all(value)
+  chunks <- as.data.frame(information_data_chunk(value))
+  warn_left_out_transparency(value, "Excel", chunks)
+  warn_text_background_left_out(value, chunks)
+  warn_layout_left_out(value, "Excel", autofit = TRUE)
+  warn_height_left_out(value, "Excel", rules = "atleast")
+  warn_style_left_out(value, "Excel", lost = c("script fonts", "paragraph border", "paragraph shading", "tab stops", "indentation", "cell margins"), chunk_data = chunks)
   check_xlsx_start(start_row, start_col)
   start_row <- as.integer(start_row)
   start_col <- as.integer(start_col)
@@ -191,13 +188,23 @@ sheet_write_data.flextable <- function(
   cells <- as.data.frame(information_data_cell(value))
   pars <- as.data.frame(information_data_paragraph(value))
   spans <- as.data.frame(fortify_span(value))
-  chunks <- as.data.frame(information_data_chunk(value))
   key <- function(d) paste(d$.part, d$.row_id, d$.col_id, sep = "|")
   cell_key <- key(cells)
   pars <- pars[match(cell_key, key(pars)), ]
   spans <- spans[match(cell_key, key(spans)), ]
   chunks <- chunks[order(chunks$.chunk_index), ]
-  chunk_groups <- split(chunks, key(chunks))
+  types <- runs_types(chunks)
+  for (type in c("is_soft_return", "is_tab", "is_equation", "is_word_field", "is_hlink", "is_raster")) {
+    chunks[[paste0(".", type)]] <- as.logical(types[[type]])
+  }
+  text_props <- c("font.size", "italic", "bold", "underlined", "strike", "color", "font.family", "vertical.align")
+  text_sig <- do.call(paste, c(chunks[text_props], sep = "|"))
+  distinct_text <- !duplicated(text_sig)
+  fp_texts <- lapply(which(distinct_text), function(i) xlsx_fp_text(chunks[i, ]))
+  chunks$.style <- match(text_sig, text_sig[distinct_text])
+  chunk_rows <- split(seq_len(nrow(chunks)), key(chunks))
+  chunk_rows <- unname(chunk_rows[match(cell_key, names(chunk_rows))])
+  chunks <- as.list(chunks)
 
   # rows of the sheet: the parts one after the other
   parts <- c("header", "body", "footer")
@@ -215,6 +222,10 @@ sheet_write_data.flextable <- function(
   across <- spans$rowspan
   down <- spans$colspan
   text_align <- pars$text.align
+  text_align[is.na(text_align)] <- "left"
+  fp_pars <- lapply(stats::setNames(nm = unique(text_align)), function(a) officer::fp_par(text.align = a))
+  empty <- officer::fpar("")
+  fp_t <- officer::fp_text_lite()
 
   # one fp_cell for each distinct format: most cells share theirs
   style_cols <- c(
@@ -230,44 +241,48 @@ sheet_write_data.flextable <- function(
   )
   style_data <- cells[style_cols]
   style_sig <- do.call(paste, c(style_data, sep = "|"))
-  fp_cells <- list()
 
+  covered <- across < 1L | down < 1L
+  contents <- vector("list", nrow(cells))
   for (i in seq_len(nrow(cells))) {
-    covered <- across[i] < 1L || down[i] < 1L
-    content <- if (covered) {
-      officer::fpar("")
+    contents[[i]] <- if (covered[i]) {
+      empty
     } else {
-      f <- chunks_as_fpar(chunk_groups[[cell_key[i]]], text_align[i])
+      f <- chunks_as_fpar(chunks, chunk_rows[[i]], fp_pars[[text_align[i]]], fp_texts, fp_t)
       lost <- c(lost, attr(f, "lost"))
       f
     }
-    fpc <- fp_cells[[style_sig[i]]]
-    if (is.null(fpc)) {
-      fpc <- xlsx_fp_cell(lapply(style_data, `[[`, i))
-      fp_cells[[style_sig[i]]] <- fpc
-    }
-    x <- sheet_write_data(
+  }
+  distinct_style <- !duplicated(style_sig)
+  fp_cells <- lapply(which(distinct_style), function(i) xlsx_fp_cell(lapply(style_data, `[[`, i)))
+  fp_c <- fp_cells[match(style_sig, style_sig[distinct_style])]
+  x <- withCallingHandlers(
+    officer::sheet_write_cells(
       x,
-      content,
+      contents,
       sheet = sheet,
-      start_row = sheet_row[i],
-      start_col = sheet_col[i],
-      fp_c = fpc
-    )
-    if (!covered && (across[i] > 1L || down[i] > 1L)) {
-      x <- officer::sheet_merge_cells(
-        x,
-        sheet = sheet,
-        ref = officer::xlsx_range_ref(
-          NULL,
-          sheet_row[i],
-          sheet_col[i],
-          sheet_row[i] + down[i] - 1L,
-          sheet_col[i] + across[i] - 1L,
-          absolute = FALSE
-        )
-      )
+      rows = sheet_row,
+      cols = sheet_col,
+      fp_c = fp_c
+    ),
+    officer_left_out_style = function(cnd) {
+      invokeRestart("muffleWarning")
     }
+  )
+  merged <- which(!covered & (across > 1L | down > 1L))
+  for (i in merged) {
+    x <- officer::sheet_merge_cells(
+      x,
+      sheet = sheet,
+      ref = officer::xlsx_range_ref(
+        NULL,
+        sheet_row[i],
+        sheet_col[i],
+        sheet_row[i] + down[i] - 1L,
+        sheet_col[i] + across[i] - 1L,
+        absolute = FALSE
+      )
+    )
   }
 
   if (isTRUE(widths)) {
@@ -338,6 +353,11 @@ xlsx_set_widths <- function(x, value, sheet, start_col) {
 #' most among them, and two names cannot differ only by their case: see
 #' [officer::xlsx_check_sheet_name()]. The names are checked before anything
 #' is written.
+#'
+#' A cell of 'Excel' has no padding and no line spacing: the paddings and the
+#' line spacing of the table are not written, and nothing is said, as they
+#' are set on every cell by default. A caption, the background of a text, an
+#' 'autofit' layout and a transparency are left out with a warning.
 #' @inheritParams save_as_docx
 #' @return a string containing the full name of the generated file
 #' @family flextable print function

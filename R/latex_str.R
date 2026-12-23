@@ -70,7 +70,6 @@ list_latex_dep <- function(float = FALSE, wrapfig = FALSE) {
   x
 }
 
-
 gen_raw_latex <- function(
   x,
   lat_container = latex_container_none(),
@@ -78,6 +77,11 @@ gen_raw_latex <- function(
   topcaption = TRUE,
   quarto = FALSE
 ) {
+  chunk_data <- information_data_chunk(x)
+  warn_left_out_transparency(x, "LaTeX", chunk_data)
+  warn_layout_left_out(x, "LaTeX")
+  warn_height_left_out(x, "LaTeX")
+  warn_style_left_out(x, "LaTeX", lost = c("script fonts", "paragraph border", "paragraph shading", "tab stops", "cell margins", "border style"), chunk_data = chunk_data)
   dims <- dim(x)
   column_sizes <- dims$widths
   column_sizes_df <- data.frame(
@@ -95,7 +99,7 @@ gen_raw_latex <- function(
   )]
   dat <- runs_as_latex(
     x = x,
-    chunk_data = information_data_chunk(x),
+    chunk_data = chunk_data,
     ls_df = linespacing_df
   )
 
@@ -225,7 +229,7 @@ gen_raw_latex <- function(
   # it is set for the cell. As in Word, the distance between baselines is
   # the line spacing times the line height of the fonts.
   cell_properties_df[, "baselineskip_str" := ""]
-  lh <- paragraph_line_heights(information_data_chunk(x))
+  lh <- paragraph_line_heights(chunk_data)
   if (!is.null(lh)) {
     keys <- c(".part", ".row_id", ".col_id")
     lh <- lh[, c(keys, "lh_pt"), with = FALSE]
@@ -302,7 +306,9 @@ gen_raw_latex <- function(
   ]
 
   # txt_data is now merged by row ----
-  txt_data[, c("txt") := list(paste0(.SD$txt, " \\\\"))]
+  txt_data <- merge(txt_data, rows_keep_with_next(x), by = c(".part", ".row_id"), all.x = TRUE)
+  txt_data[, c("txt") := list(paste0(.SD$txt, ifelse(.SD$keep %in% TRUE, " \\\\*", " \\\\")))]
+  txt_data[, c("keep") := NULL]
   setorderv(txt_data, c(".part", ".row_id"))
 
   # add horiz lines ----
@@ -496,7 +502,6 @@ latex_colwidth <- function(x) {
   paste0(colwidths, bdr_width_instr)
 }
 
-
 augment_multicolumn_autofit <- function(properties_df) {
   stopifnot(is.data.table(properties_df))
 
@@ -602,7 +607,6 @@ augment_part_separators <- function(
   z
 }
 
-
 # col/row spans -----
 #' @importFrom stats na.omit
 fill_NA <- function(x) {
@@ -616,7 +620,6 @@ fill_NA <- function(x) {
   diffs <- diff(which.na)
   return(rep(values, times = diffs))
 }
-
 
 # Handles row placement of content in vertically merged cells (colspan > 1)
 # for LaTeX output.
@@ -645,11 +648,8 @@ reverse_colspan <- function(df) {
   # Assign a unique id (col_uid) to each cell, then propagate the spanning
   # cell's id to its absorbed cells via fill_NA. This groups all cells
   # belonging to the same vertical merge.
-  df[,
-    c("col_uid") := list(UUIDgenerate(n = nrow(.SD))),
-    by = c(".part", ".row_id")
-  ]
-  df[df$colspan < 1, c("col_uid") := list(NA_character_)]
+  df[, c("col_uid") := list(.I)]
+  df[df$colspan < 1, c("col_uid") := list(NA_integer_)]
   df[, c("col_uid") := list(fill_NA(.SD$col_uid)), by = c(".part", ".col_id")]
 
   # Bottom: reverse row_ids so content moves from first to last row.
@@ -701,11 +701,8 @@ calc_column_size <- function(df, levels) {
   z <- df[, c(".col_id", ".part", ".row_id", "rowspan", "column_size")]
   z$.col_id <- factor(z$.col_id, levels = levels)
   setorderv(z, cols = c(".part", ".row_id", ".col_id"))
-  z[,
-    c("col_uid") := list(UUIDgenerate(n = nrow(.SD))),
-    by = c(".part", ".row_id")
-  ]
-  z[z$rowspan < 1, c("col_uid") := list(NA_character_)]
+  z[, c("col_uid") := list(.I)]
+  z[z$rowspan < 1, c("col_uid") := list(NA_integer_)]
   z[, c("col_uid") := list(fill_NA(.SD$col_uid)), by = c(".part", ".row_id")]
   z[,
     c("column_size") := list(sum(.SD$column_size, na.rm = TRUE)),
@@ -783,7 +780,6 @@ get_pdf_engine <- function() {
   }
   engine
 }
-
 
 latex_table_align <- function(x) {
   ft.align <- x$properties$align

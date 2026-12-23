@@ -2,7 +2,10 @@
 #' @title Prevent page breaks inside a flextable
 #' @description
 #' Prevents breaks between tables rows you want to stay together.
-#' This feature only applies to Word and RTF output.
+#' Word, RTF and LaTeX keep each row with the next as asked. Typst keeps
+#' only a whole table on one page: when every row is kept with the next, the
+#' table is written unbreakable, and groups of rows are left out with a
+#' warning. Formats without pages have nothing to keep together.
 #' @template params_x
 #' @param init init value for keep_with_next property, it default
 #' value is `get_flextable_defaults()$keep_with_next`.

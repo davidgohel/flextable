@@ -13,6 +13,7 @@ gen_raw_html <- function(
   topcaption = TRUE,
   manual_css = ""
 ) {
+  warn_style_left_out(x, "HTML", lost = "tab stops")
   align <- x$properties$align
   # for ubiquity and other packages that dump old flextable
   if (is.null(align)) {

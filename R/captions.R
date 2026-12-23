@@ -311,12 +311,32 @@ wp_ns_yes <- "<w:p xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/
 wp_ns_no <- "<w:p>"
 # A caption is a notion of a document (Word, RTF, PDF, HTML): a slide and a
 # workbook have none. It is left out of them, and a warning says so.
-warn_caption_left_out <- function(x, where = c("slide", "workbook")) {
+caption_shows_something <- function(x) {
   if (!has_caption(x)) {
+    return(FALSE)
+  }
+  if (has_autonum(x)) {
+    return(TRUE)
+  }
+  value <- x$caption$value
+  if (is.character(value)) {
+    return(any(nzchar(trimws(value))))
+  }
+  text <- !is.na(value$txt) & nzchar(trimws(value$txt))
+  other <- c("img_data", "eq_data", "word_field_data", "qmd_data")
+  shown <- vapply(intersect(other, names(value)), function(n) {
+    v <- value[[n]]
+    any(vapply(v, function(z) !is.null(z) && !(length(z) == 1 && is.atomic(z) && is.na(z)), NA))
+  }, NA)
+  any(text) || any(shown)
+}
+
+warn_caption_left_out <- function(x, where = c("slide", "workbook")) {
+  if (!caption_shows_something(x)) {
     return(invisible())
   }
   where <- match.arg(where)
-  warning(
+  warn_left_out(paste0(
     "The caption of the table is left out of the ",
     where,
     ": ",
@@ -324,8 +344,210 @@ warn_caption_left_out <- function(x, where = c("slide", "workbook")) {
       "a slide has no caption. Its text can go in the title of the slide."
     } else {
       "a sheet of 'Excel' has no caption. save_as_xlsx() names the sheet after the table."
-    },
-    call. = FALSE
+    }
+  ))
+}
+
+warn_left_out_runs <- function(types, where, kinds) {
+  counts <- c(
+    field = sum(types$is_word_field %in% TRUE),
+    image = sum(types$is_raster %in% TRUE)
+  )[kinds]
+  counts <- counts[counts > 0]
+  if (!length(counts)) {
+    return(invisible())
+  }
+  warn_left_out(paste0(
+    "Left out of the table in ",
+    where,
+    ": ",
+    paste(sprintf("%s (%d)", names(counts), counts), collapse = ", "),
+    ", which ",
+    where,
+    " has no place for."
+  ))
+}
+
+warn_left_out_transparency <- function(x, where, chunk_data = information_data_chunk(x)) {
+  colours <- unlist(
+    chunk_data[, c("color", "shading.color")],
+    use.names = FALSE
+  )
+  for (part in c("header", "body", "footer")) {
+    for (kind in c("cells", "pars")) {
+      styles <- x[[part]]$styles[[kind]]
+      for (name in grep("color", names(styles), value = TRUE)) {
+        colours <- c(colours, as.vector(styles[[name]]$data))
+      }
+    }
+  }
+  colours <- unique(colours[!is.na(colours)])
+  alpha <- colalpha(colours)
+  partial <- sum(alpha > 0 & alpha < 100000)
+  if (partial < 1) {
+    return(invisible())
+  }
+  warn_left_out(paste0(
+    "Left out of the table in ",
+    where,
+    ": transparency (",
+    partial,
+    if (partial > 1) " colours" else " colour",
+    ", written opaque), which ",
+    where,
+    " has no place for."
+  ))
+}
+
+warn_text_background_left_out <- function(x, chunk_data = information_data_chunk(x)) {
+  shading <- chunk_data$shading.color
+  shading <- shading[!is.na(shading)]
+  n <- sum(colalpha(shading) > 0)
+  if (n < 1) {
+    return(invisible())
+  }
+  warn_left_out(paste0(
+    "Left out of the table in Excel: text background (",
+    n,
+    "), which Excel has no place for."
+  ))
+}
+
+warn_layout_left_out <- function(x, where, autofit = FALSE) {
+  if (!x$properties$layout %in% "autofit") {
+    return(invisible())
+  }
+  lost <- character(0)
+  if (autofit) {
+    lost <- "autofit layout"
+  }
+  if (isTRUE(x$properties$width > 0)) {
+    lost <- c(lost, sprintf("table width (%s)", format(x$properties$width)))
+  }
+  if (!length(lost)) {
+    return(invisible())
+  }
+  hint <- if (autofit) {
+    "Measure the widths of the columns with `autofit()`, or set them with `width()`."
+  } else {
+    "Set the widths of the columns with `width()`."
+  }
+  warn_left_out(
+    paste0(
+      "Left out of the table in ",
+      where,
+      ": ",
+      paste(lost, collapse = " and "),
+      ", which ",
+      where,
+      " has no place for."
+    ),
+    hint
+  )
+}
+
+rows_keep_with_next <- function(x) {
+  p <- as.data.table(information_data_paragraph(x))
+  p[, list(keep = any(.SD$keep_with_next %in% TRUE)), by = c(".part", ".row_id")]
+}
+
+warn_height_left_out <- function(x, where, rules = c("atleast", "exact")) {
+  hrule <- fortify_hrule(x)$hrule
+  n <- sum(hrule %in% rules)
+  if (n < 1) {
+    return(invisible())
+  }
+  what <- if (identical(rules, "atleast")) "minimum row height" else "row height"
+  warn_left_out(paste0(
+    "Left out of the table in ",
+    where,
+    ": ",
+    what,
+    " (",
+    n,
+    "), which ",
+    where,
+    " has no place for."
+  ))
+}
+
+warn_style_left_out <- function(
+  x,
+  where,
+  lost = c("script fonts", "paragraph border", "paragraph shading",
+           "tab stops", "indentation", "cell margins", "border style"),
+  chunk_data = information_data_chunk(x)
+) {
+  asked <- character(0)
+  if ("script fonts" %in% lost) {
+    ch <- chunk_data
+    d <- get_flextable_defaults()
+    other <- function(f, default) {
+      !is.na(f) & !is.na(ch$font.family) & f != ch$font.family & !f %in% default
+    }
+    if (any(other(ch$hansi.family, d$hansi.family) |
+      other(ch$eastasia.family, d$eastasia.family) |
+      other(ch$cs.family, d$cs.family))) {
+      asked <- c(asked, "script fonts")
+    }
+  }
+  p <- information_data_paragraph(x)
+  if ("paragraph border" %in% lost) {
+    w <- unlist(p[paste0("border.width.", c("top", "bottom", "left", "right"))])
+    if (any(w > 0, na.rm = TRUE)) asked <- c(asked, "paragraph border")
+  }
+  if ("paragraph shading" %in% lost) {
+    s <- p$shading.color[!is.na(p$shading.color)]
+    if (length(s) && any(colalpha(s) > 0)) asked <- c(asked, "paragraph shading")
+  }
+  if ("tab stops" %in% lost && any(!is.na(p$tabs) & nzchar(p$tabs))) {
+    asked <- c(asked, "tab stops")
+  }
+  if ("indentation" %in% lost) {
+    ind <- c(p$first_line, p$hanging)
+    if (any(!is.na(ind) & ind != 0)) asked <- c(asked, "indentation")
+  }
+  ce <- information_data_cell(x)
+  if ("cell margins" %in% lost) {
+    m <- unlist(ce[paste0("margin.", c("top", "bottom", "left", "right"))])
+    if (any(m > 0, na.rm = TRUE)) asked <- c(asked, "cell margins")
+  }
+  if ("border style" %in% lost) {
+    sides <- c("top", "bottom", "left", "right")
+    st <- unlist(ce[paste0("border.style.", sides)])
+    w <- unlist(ce[paste0("border.width.", sides)])
+    if (any(w > 0 & !st %in% c("solid", "none"), na.rm = TRUE)) {
+      asked <- c(asked, "border style")
+    }
+  }
+  if (!length(asked)) {
+    return(invisible())
+  }
+  warn_left_out(paste0(
+    "Left out of the table in ",
+    where,
+    ": ",
+    paste(asked, collapse = ", "),
+    ", which ",
+    where,
+    " has no place for."
+  ))
+}
+
+warn_left_out <- function(message, hint = NULL) {
+  if (isFALSE(getOption("officer.left_out_warnings", TRUE))) {
+    return(invisible())
+  }
+  if (!is.null(hint)) {
+    names(hint) <- "i"
+  }
+  rlang::warn(
+    c(
+      message,
+      hint,
+      "i" = "Silence with `options(officer.left_out_warnings = FALSE)`."
+    ),
+    class = c("flextable_left_out", "officer_left_out")
   )
 }
 

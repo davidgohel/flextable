@@ -1,3 +1,12 @@
+css_font_stack <- function(x) {
+  fonts <- cbind(x$font.family, x$eastasia.family, x$cs.family, x$hansi.family)
+  stack <- apply(fonts, 1, function(f) {
+    f <- unique(f[!is.na(f) & nzchar(f)])
+    paste0("'", f, "'", collapse = ",")
+  })
+  sprintf("font-family:%s;", stack)
+}
+
 text_css_styles <- function(x) {
   shading <- rep("background-color:transparent;", nrow(x))
   has_shading <- colalpha(x$shading.color) > 0
@@ -10,7 +19,7 @@ text_css_styles <- function(x) {
   has_color <- colalpha(x$color) > 0
   color[has_color] <- sprintf("color:%s;", colcodecss(x$color[has_color]))
 
-  family <- sprintf("font-family:'%s';", x$font.family)
+  family <- css_font_stack(x)
 
   # superscripts and subscripts: the baseline is shifted by a length computed
   # from the font size of the text (see script_shift), as in Word;
@@ -84,6 +93,7 @@ runs_as_html <- function(x, chunk_data = information_data_chunk(x)) {
   span_style_str <- text_css_styles(unique_text_props)
 
   runs_types_lst <- runs_types(spans_dataset)
+  warn_left_out_runs(runs_types_lst, "HTML", "field")
   spans_dataset[
     runs_types_lst$is_text == TRUE,
     c("txt") := list(sprintf(
@@ -215,7 +225,7 @@ runs_as_latex <- function(
     by_columns <- NULL
   }
 
-  setDT(txt_data)
+  txt_data <- as.data.table(txt_data)
 
   if (".col_id" %in% colnames(txt_data)) {
     txt_data$.col_id <- factor(txt_data$.col_id, levels = x$col_keys)
@@ -247,6 +257,7 @@ runs_as_latex <- function(
   setkeyv(dat, cols = NULL)
 
   runs_types_lst <- runs_types(dat)
+  warn_left_out_runs(runs_types_lst, "LaTeX", "field")
 
   dat[
     runs_types_lst$is_text == TRUE,
@@ -399,7 +410,7 @@ runs_as_rtf <- function(x, chunk_data = information_data_chunk(x)) {
     by_columns <- NULL
   }
 
-  setDT(txt_data)
+  txt_data <- as.data.table(txt_data)
 
   if (".col_id" %in% colnames(txt_data)) {
     txt_data$.col_id <- factor(txt_data$.col_id, levels = x$col_keys)
@@ -473,11 +484,8 @@ runs_as_rtf <- function(x, chunk_data = information_data_chunk(x)) {
 
   dat[, c("shadingl", "shadingr") := list("", "")]
   dat[
-    !dat$shading.color %in% "transparent",
-    c("shadingl", "shadingr") := list(
-      paste0("%ftshading:", .SD$shading.color, "%"),
-      "\\highlight0"
-    )
+    colalpha(dat$shading.color) > 0,
+    c("shadingl") := list(paste0("%ftshading:", .SD$shading.color, "%"))
   ]
 
   dat[,
@@ -505,7 +513,6 @@ runs_as_rtf <- function(x, chunk_data = information_data_chunk(x)) {
   setDF(dat)
   dat
 }
-
 
 #' @importFrom officer officer_url_encode
 # Run properties of equations: only the size and the color of the chunk, so
@@ -694,8 +701,7 @@ runs_as_wml <- function(x, txt_data = information_data_chunk(x)) {
   txt_data
 }
 
-runs_as_pml <- function(value) {
-  txt_data <- information_data_chunk(value)
+runs_as_pml <- function(value, txt_data = information_data_chunk(value)) {
   txt_data$.col_id <- factor(txt_data$.col_id, levels = value$col_keys)
 
   unique_text_props <- distinct_text_properties(as.data.frame(txt_data))
@@ -722,6 +728,7 @@ runs_as_pml <- function(value) {
   txt_data <- merge(txt_data, style_dat, by = "classname")
 
   runs_types_lst <- runs_types(txt_data)
+  warn_left_out_runs(runs_types_lst, "PowerPoint", c("field", "image"))
 
   txt_data[,
     c("text_nodes_str") := list(paste0("<a:t>", htmlEscape(.SD$txt), "</a:t>"))

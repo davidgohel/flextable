@@ -523,8 +523,13 @@ grid_data_add_par_info <- function(grid_data, x) {
 }
 
 #' @importFrom grDevices is.raster
-grid_data_add_chunk_info <- function(grid_data, x, autowidths, wrapping) {
-  chunk_data <- information_data_chunk(x, expand_special_chars = FALSE)
+grid_data_add_chunk_info <- function(
+  grid_data,
+  x,
+  autowidths,
+  wrapping,
+  chunk_data = information_data_chunk(x, expand_special_chars = FALSE)
+) {
 
   # merge with grid_data to keep only active cells
   keycols <- c(".part", ".row_id", ".col_id")
@@ -546,6 +551,11 @@ grid_data_add_chunk_info <- function(grid_data, x, autowidths, wrapping) {
   is_raster <- is_text <- txt <- is_newline <- is_space <-
     is_superscript <- is_subscript <- angle <- NULL
 
+  warn_left_out_runs(
+    list(is_word_field = !is.na(chunk_data$word_field_data)),
+    "a drawing",
+    "field"
+  )
   # remove empty text, and chunks without text: a Word field has none, and
   # nothing in a drawing computes it
   chunk_data <- chunk_data[

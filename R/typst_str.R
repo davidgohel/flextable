@@ -19,6 +19,15 @@ typst_pt <- function(x, digits = 1) {
 # text: `--`/`...` to dashes/ellipsis, `-` before a digit to a minus sign,
 # quotes to curly quotes, and a leading `= + /` to a heading/enum/term marker
 # (`/` even fails to compile). `-` is last in the class so it is not a range.
+typst_rgb <- function(x) {
+  x[x %in% "transparent"] <- "#FFFFFF00"
+  v <- grDevices::col2rgb(x, alpha = TRUE)
+  out <- sprintf("%02X%02X%02X", v[1, ], v[2, ], v[3, ])
+  partial <- v[4, ] < 255
+  out[partial] <- paste0(out[partial], sprintf("%02X", v[4, partial]))
+  out
+}
+
 typst_escape <- function(x) {
   x <- gsub("([]#$*_`<>@~[.'\"=+/\\\\-])", "\\\\\\1", x, perl = TRUE)
   x <- gsub("\t", "#h(1em)", x, fixed = TRUE)
@@ -131,11 +140,11 @@ typst_stroke_side <- function(color, width, style, side) {
       sprintf(
         '%s: (paint: rgb("%s"), thickness: %s%s)',
         side,
-        colcode0(color),
+        typst_rgb(color),
         typst_pt(width, 2),
         dash
       ),
-      sprintf('%s: %s + rgb("%s")', side, typst_pt(width, 2), colcode0(color))
+      sprintf('%s: %s + rgb("%s")', side, typst_pt(width, 2), typst_rgb(color))
     ),
     sprintf("%s: none", side)
   )
@@ -196,6 +205,7 @@ runs_as_typst <- function(
     dat <- merge(dat, as.data.table(ls_df), by = by_columns, all.x = TRUE)
   }
   runs_types_lst <- runs_types(dat)
+  warn_left_out_runs(runs_types_lst, "Typst", "field")
 
   # build a #text(...) wrapper from the per-chunk text properties
   text_args <- function(d) {
@@ -207,13 +217,20 @@ runs_as_typst <- function(
     sizearg <- sprintf(", size: %s", typst_pt(size))
     fill <- ifelse(
       colalpha(d$color) > 0,
-      sprintf(', fill: rgb("%s")', colcode0(d$color)),
+      sprintf(', fill: rgb("%s")', typst_rgb(d$color)),
       ""
     )
     font <- sprintf(', font: "%s"', d$font.family)
     inner <- paste0(weight, style, sizearg, fill, font, typst_text_edges(d))
     inner <- sub("^, ", "", inner) # drop leading comma
-    sprintf("#text(%s)[%s]", inner, d$.body)
+    out <- sprintf("#text(%s)[%s]", inner, d$.body)
+    shaded <- !is.na(d$shading.color) & colalpha(d$shading.color) > 0
+    out[shaded] <- sprintf(
+      '#highlight(fill: rgb("%s"))[%s]',
+      typst_rgb(d$shading.color[shaded]),
+      out[shaded]
+    )
+    out
   }
 
   dat[
@@ -296,7 +313,7 @@ runs_as_typst <- function(
 
 # -- cells -------------------------------------------------------------------
 
-typst_content_strs <- function(x, image_mode = "path") {
+typst_content_strs <- function(x, image_mode = "path", chunk_data = information_data_chunk(x)) {
   cell_data <- information_data_cell(x)
   setDT(cell_data)
   par_data <- information_data_paragraph(x)
@@ -305,7 +322,7 @@ typst_content_strs <- function(x, image_mode = "path") {
   properties_df <- merge_table_properties(x)
   txt_data <- runs_as_typst(
     x,
-    chunk_data = information_data_chunk(x),
+    chunk_data = chunk_data,
     image_mode = image_mode,
     ls_df = properties_df[, c(".part", ".row_id", ".col_id", "line_spacing")]
   )
@@ -367,7 +384,7 @@ typst_content_strs <- function(x, image_mode = "path") {
 
   fill <- ifelse(
     colalpha(cell_data$background.color) > 0,
-    sprintf(', fill: rgb("%s")', colcode0(cell_data$background.color)),
+    sprintf(', fill: rgb("%s")', typst_rgb(cell_data$background.color)),
     ""
   )
 
@@ -526,7 +543,8 @@ typst_content_strs <- function(x, image_mode = "path") {
 # -- top-level entry point ---------------------------------------------------
 
 gen_raw_typst <- function(x, image_mode = "path") {
-  codes <- typst_content_strs(x, image_mode = image_mode)
+  chunk_data <- information_data_chunk(x)
+  codes <- typst_content_strs(x, image_mode = image_mode, chunk_data = chunk_data)
 
   widths <- codes$widths
   widths <- widths[match(x$col_keys, widths$.col_id), ]
@@ -552,6 +570,27 @@ gen_raw_typst <- function(x, image_mode = "path") {
     )
   } else {
     cols <- sprintf("(%s)", paste0(rep("auto", nrow(widths)), collapse = ", "))
+  }
+
+  warn_height_left_out(x, "Typst", rules = "atleast")
+  warn_style_left_out(x, "Typst", lost = c("script fonts", "paragraph border", "paragraph shading", "tab stops", "cell margins"), chunk_data = chunk_data)
+  hrule <- fortify_hrule(x)
+  heights <- fortify_height(x)
+  exact <- hrule$hrule %in% "exact"
+  rows_arg <- ""
+  if (any(exact)) {
+    tracks <- rep("auto", nrow(hrule))
+    tracks[exact] <- sprintf("%sin", format_double(heights$height[exact], digits = 3))
+    rows_arg <- sprintf("  rows: (%s),\n", paste0(tracks, collapse = ", "))
+  }
+
+  keep <- rows_keep_with_next(x)$keep
+  unbreakable <- length(keep) > 1 && all(keep[-length(keep)])
+  if (!unbreakable && any(keep)) {
+    warn_left_out(paste0(
+      "Left out of the table in Typst: keep with next for groups of rows, ",
+      "which Typst has no place for: it keeps a whole table on one page only."
+    ))
   }
 
   parts <- character()
@@ -587,13 +626,16 @@ gen_raw_typst <- function(x, image_mode = "path") {
   paste0(
     "#[\n",
     "#set par(justify: false, leading: 0pt)\n",
+    if (unbreakable) "#block(breakable: false)[\n",
     sprintf("#align(%s)[\n", align),
     "#table(\n",
     sprintf("  columns: %s,\n", cols),
+    rows_arg,
     "  stroke: none,\n",
     paste0(parts, collapse = "\n"),
     "\n)\n",
     "]\n",
+    if (unbreakable) "]\n",
     "]\n"
   )
 }

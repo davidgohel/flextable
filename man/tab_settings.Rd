@@ -37,6 +37,22 @@ decimal tab is the only tab of the cell, do not add \verb{\\t} to the content:
 tab, as in the example. See the section "Decimal tabs in a table cell" of
 \code{\link[officer:fp_tabs]{officer::fp_tabs()}}.
 }
+\section{A tab in each format}{
+
+A tab, \verb{\\t} in the content, is written in every format; what it does
+depends on the tab stops the format has:
+\itemize{
+\item 'Word' and RTF: the text moves to the next tab stop, those set here or
+the default ones of the document.
+\item 'PowerPoint': the text moves to the next default tab stop of the slide;
+the tab stops set here are not written.
+\item HTML, LaTeX, Typst and the images of \code{\link[=gen_grob]{gen_grob()}} and \code{\link[=save_as_image]{save_as_image()}}
+have no tab stops: a tab is a space of one em.
+\item 'Excel' has no tab stops either: the tab is kept in the cell as a
+character, found again when the cell is copied, and not shown.
+}
+}
+
 \examples{
 library(officer)
 library(flextable)
