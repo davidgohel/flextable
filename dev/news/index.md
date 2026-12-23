@@ -4,6 +4,9 @@
 
 ### New features
 
+- PowerPoint:
+  [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md)
+  tab stops now apply.
 - Workbooks:
   [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
   writes tables to a workbook, one per sheet, and
