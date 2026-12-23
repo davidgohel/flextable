@@ -8,6 +8,8 @@
   [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md)
   tab stops now apply; a single decimal tab aligns the same content as
   in Word.
+- Word, RTF and PowerPoint: a warning says when cells with tab stops are
+  not left aligned, where tab stops do not align anything.
 - Workbooks:
   [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
   writes tables to a workbook, one per sheet, and

@@ -7,13 +7,17 @@ especially in clinical tables, by aligning numbers properly.
 These positions and types are only used in Word, RTF and PowerPoint
 outputs.
 
-To align numbers on their decimal mark, the cells must be left aligned
-(numeric columns are right aligned by default, see
-[`align()`](https://davidgohel.github.io/flextable/dev/reference/align.md)).
-If the decimal tab is the only tab of the cell, do not add `\t` to the
-content: 'Word' aligns the number by itself, and flextable adds the `\t`
-that 'PowerPoint' needs. With several tabs, add one `\t` per tab, as in
-the example.
+The position of a tab stop is measured from the left border of the cell,
+cell padding included: `fp_tab(pos = 0.5, style = "decimal")` puts the
+decimal mark half an inch from the left border.
+
+Tab stops only work in left-aligned cells (numeric columns are right
+aligned by default, see
+[`align()`](https://davidgohel.github.io/flextable/dev/reference/align.md));
+a warning says so. If the decimal tab is the only tab of the cell, do
+not add `\t` to the content: 'Word' aligns the number by itself, and
+flextable adds the `\t` that 'PowerPoint' needs. With several tabs, add
+one `\t` per tab, as in the example.
 
 ## Usage
 
