@@ -6,7 +6,8 @@
 
 - PowerPoint:
   [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md)
-  tab stops now apply.
+  tab stops now apply; a single decimal tab aligns the same content as
+  in Word.
 - Workbooks:
   [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
   writes tables to a workbook, one per sheet, and
