@@ -701,7 +701,11 @@ runs_as_wml <- function(x, txt_data = information_data_chunk(x)) {
   txt_data
 }
 
-runs_as_pml <- function(value, txt_data = information_data_chunk(value)) {
+runs_as_pml <- function(
+  value,
+  txt_data = information_data_chunk(value),
+  par_data = information_data_paragraph(value)
+) {
   txt_data$.col_id <- factor(txt_data$.col_id, levels = value$col_keys)
 
   unique_text_props <- distinct_text_properties(as.data.frame(txt_data))
@@ -732,6 +736,12 @@ runs_as_pml <- function(value, txt_data = information_data_chunk(value)) {
 
   txt_data[,
     c("text_nodes_str") := list(paste0("<a:t>", htmlEscape(.SD$txt), "</a:t>"))
+  ]
+  # a line of a cell reaches its single decimal tab only through a tab
+  to_tab <- lines_to_decimal_tab(txt_data, par_data, runs_types_lst)
+  txt_data[
+    to_tab,
+    c("text_nodes_str") := list(paste0("<a:t>\t", htmlEscape(.SD$txt), "</a:t>"))
   ]
 
   txt_data[
@@ -842,6 +852,29 @@ runs_as_pml <- function(value, txt_data = information_data_chunk(value)) {
 }
 
 # utils ----
+lines_to_decimal_tab <- function(txt_data, par_data, types) {
+  key <- function(d) paste(d$.part, d$.row_id, d$.col_id, sep = "\r")
+  keys <- key(txt_data)
+  tabs <- par_data$tabs[match(keys, key(par_data))]
+  single_decimal <- !is.na(tabs) & grepl("^decimal_[^&]*$", tabs)
+  if (!any(single_decimal)) {
+    return(single_decimal)
+  }
+  o <- order(
+    txt_data$.part,
+    txt_data$.row_id,
+    txt_data$.col_id,
+    txt_data$.chunk_index
+  )
+  k <- keys[o]
+  first <- c(TRUE, k[-1] != k[-length(k)])
+  after_br <- !first & c(FALSE, types$is_soft_return[o][-length(o)])
+  starts <- logical(length(keys))
+  starts[o] <- first | after_br
+  starts & single_decimal & types$is_text &
+    !startsWith(txt_data$txt, "\t") %in% TRUE
+}
+
 runs_types <- function(dat) {
   x <- list(
     is_soft_return = dat$txt %in% "<br>",

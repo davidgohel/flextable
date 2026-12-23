@@ -210,7 +210,7 @@ gen_raw_pml <- function(
   cell_attributes[, c("padding.bottom", "padding.top") := NULL]
   setDF(cell_attributes)
 
-  txt_data <- runs_as_pml(value, txt_data = chunk_data)
+  txt_data <- runs_as_pml(value, txt_data = chunk_data, par_data = par_attributes)
   par_data <- ooxml_ppr(par_attributes, type = "pml")
   span_data <- pml_spans(value)
   cell_data <- pml_cells(value, cell_attributes)

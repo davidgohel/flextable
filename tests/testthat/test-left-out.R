@@ -212,3 +212,20 @@ test_that("tab stops are written in PowerPoint, not left out", {
   expect_no_warning(x <- gen_raw_pml(ft), class = "officer_left_out")
   expect_match(x, "<a:tabLst><a:tab pos=\"914400\" algn=\"dec\"/></a:tabLst>", fixed = TRUE)
 })
+
+test_that("a single decimal tab gets its tab in PowerPoint", {
+  ft <- flextable(data.frame(x = c("1.5", "\t123.25"), y = c("1.5", "2")))
+  ft <- tab_settings(ft, j = 1, value = officer::fp_tabs(officer::fp_tab(pos = 1, style = "decimal")))
+  x <- gen_raw_pml(ft)
+  expect_match(x, "<a:t>\t1.5</a:t>", fixed = TRUE)
+  expect_length(gregexpr("\t", x, fixed = TRUE)[[1]], 2)
+  expect_match(x, "<a:t>2</a:t>", fixed = TRUE)
+  expect_match(gen_raw_wml(ft), "<w:t xml:space=\"preserve\">1.5</w:t>", fixed = TRUE)
+})
+
+test_that("several tabs are written as they are in PowerPoint", {
+  ft <- flextable(data.frame(x = "\t12.5\t(3.25)"))
+  ts <- officer::fp_tabs(officer::fp_tab(pos = 0.5, style = "decimal"), officer::fp_tab(pos = 1.2, style = "decimal"))
+  ft <- tab_settings(ft, j = 1, value = ts)
+  expect_no_match(gen_raw_pml(ft), "<a:t>\t\t", fixed = TRUE)
+})

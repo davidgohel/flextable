@@ -2,7 +2,8 @@
 
 ## New features
 
-- PowerPoint: `tab_settings()` tab stops now apply.
+- PowerPoint: `tab_settings()` tab stops now apply; a single decimal tab
+  aligns the same content as in Word.
 - Workbooks: `save_as_xlsx()` writes tables to a workbook, one per sheet, and
   `sheet_write_data()` adds one to a sheet of a workbook made with
   `officer::read_xlsx()`. Numbers are written as they are displayed, as

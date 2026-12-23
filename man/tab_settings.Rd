@@ -34,10 +34,9 @@ outputs.
 To align numbers on their decimal mark, the cells must be left aligned
 (numeric columns are right aligned by default, see \code{\link[=align]{align()}}). If the
 decimal tab is the only tab of the cell, do not add \verb{\\t} to the content:
-'Word' aligns the number by itself; 'PowerPoint' needs the \verb{\\t}, so the
-same content cannot be right in both. With several tabs, add one \verb{\\t} per
-tab, as in the example: it is right in both. See the section "Decimal tabs
-in a table cell" of \code{\link[officer:fp_tabs]{officer::fp_tabs()}}.
+'Word' aligns the number by itself, and flextable adds the \verb{\\t} that
+'PowerPoint' needs. With several tabs, add one \verb{\\t} per tab, as in the
+example.
 }
 \section{A tab in each format}{
 
