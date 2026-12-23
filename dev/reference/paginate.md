@@ -1,7 +1,10 @@
 # Prevent page breaks inside a flextable
 
-Prevents breaks between tables rows you want to stay together. This
-feature only applies to Word and RTF output.
+Prevents breaks between tables rows you want to stay together. Word, RTF
+and LaTeX keep each row with the next as asked. Typst keeps only a whole
+table on one page: when every row is kept with the next, the table is
+written unbreakable, and groups of rows are left out with a warning.
+Formats without pages have nothing to keep together.
 
 ## Usage
 

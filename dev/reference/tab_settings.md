@@ -52,6 +52,26 @@ tab_settings(x, i = NULL, j = NULL, value = TRUE, part = "body")
   \<[`Selectors in flextable`](https://davidgohel.github.io/flextable/dev/reference/flextable_selectors.md)\>.
   Value 'all' can be used.
 
+## A tab in each format
+
+A tab, `\t` in the content, is written in every format; what it does
+depends on the tab stops the format has:
+
+- 'Word' and RTF: the text moves to the next tab stop, those set here or
+  the default ones of the document.
+
+- 'PowerPoint': the text moves to the next default tab stop of the
+  slide; the tab stops set here are not written.
+
+- HTML, LaTeX, Typst and the images of
+  [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
+  and
+  [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
+  have no tab stops: a tab is a space of one em.
+
+- 'Excel' has no tab stops either: the tab is kept in the cell as a
+  character, found again when the cell is copied, and not shown.
+
 ## See also
 
 Other formatting shortcuts:

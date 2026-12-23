@@ -10,6 +10,12 @@ only by their case: see
 [`officer::xlsx_check_sheet_name()`](https://davidgohel.github.io/officer/reference/xlsx_check_sheet_name.html).
 The names are checked before anything is written.
 
+A cell of 'Excel' has no padding and no line spacing: the paddings and
+the line spacing of the table are not written, and nothing is said, as
+they are set on every cell by default. A caption, the background of a
+text, an 'autofit' layout and a transparency are left out with a
+warning.
+
 ## Usage
 
 ``` r

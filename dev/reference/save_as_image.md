@@ -78,7 +78,7 @@ ft <- flextable(head(mtcars))
 ft <- autofit(ft)
 tf <- tempfile(fileext = ".png")
 save_as_image(x = ft, path = tf)
-#> [1] "/tmp/Rtmpfgdlb2/file1ca618963f7a.png"
+#> [1] "/tmp/RtmpVzSQa3/file1c762837b14e.png"
 
 init_flextable_defaults()
 ```

@@ -9,7 +9,7 @@ created with 'officer'."><meta property="og:image" content="https://davidgohel.g
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.028</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.049</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,12 +65,10 @@ created with 'officer'.</p>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>left, center (default) or right.
-The <code>align</code> parameter is still supported for the time being, but
-we recommend using <code>set_flextable_defaults(table_align = "center")</code> instead
-that will set this default alignment for all flextables during
-the R session, or to define alignement for each table with
-<code>set_table_properties(align = "center")</code>.</p></dd>
+<dd><p><code>NULL</code> (default), or left, center or right. A table is
+placed as its own alignment says, set with <code>set_table_properties(align = )</code>
+and centred by default (<code>set_flextable_defaults(table_align = )</code>); a value
+given here replaces it, in this document only.</p></dd>
 
 
 <dt id="arg-pos">pos<a class="anchor" aria-label="anchor" href="#arg-pos"></a></dt>

@@ -47,7 +47,7 @@ by default. See set_flextable_defaults() for more details."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.028</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.049</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,6 +131,25 @@ rows with <code><a href="separate_header.html">separate_header()</a></code>.</p>
 parts (<code>part</code>), rows (<code>i</code>) and columns (<code>j</code>) should be affected by formatting,
 styling, or content operations. See the corresponding manual:
 &lt;<code><a href="flextable_selectors.html">Selectors in flextable</a></code>&gt;.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="what-a-format-cannot-write">What a format cannot write<a class="anchor" aria-label="anchor" href="#what-a-format-cannot-write"></a></h2>
+
+
+<p>A format has no place for some content: a slide and a sheet of 'Excel'
+have no caption, and a cell of 'Excel' holds no field and no image. Such
+content is left out, the rest is written, and a warning says what was left
+out. The transparency of a colour (<code>"#FFCC9980"</code>) is kept in HTML,
+PowerPoint, Typst and an image; 'Word', RTF, LaTeX and 'Excel' have no
+place for it, so the colour is written opaque, and a warning says so.
+An 'autofit' layout and the width of the table are said where they are
+lost, see <code><a href="set_table_properties.html">set_table_properties()</a></code>. What has no meaning in a format is not
+said: the address of a link in an image, the alignment of a table on a
+slide, <code>keep_with_next</code> where there are no pages. These warnings, and only these, have the classes
+<code>flextable_left_out</code> and <code>officer_left_out</code>, the class 'officer' gives to
+its own. Silence them for the session with
+<code>options(officer.left_out_warnings = FALSE)</code>, which silences those of
+'officer' too.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -2,229 +2,102 @@
 
 ## flextable 0.10.6
 
-### new features
+### New features
 
-- ‘Excel’ output:
+- Workbooks:
   [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
-  writes tables to a workbook, one to a sheet, and
+  writes tables to a workbook, one per sheet, and
   [`sheet_write_data()`](https://davidgohel.github.io/officer/reference/sheet_write_data.html)
   adds one to a sheet of a workbook made with
   [`officer::read_xlsx()`](https://davidgohel.github.io/officer/reference/read_xlsx.html).
-  Every cell is written as rich text, with the formatting of its content
-  and of the cell (background, borders, alignments, text direction);
-  merged cells are merged and the widths of the columns set. A sheet of
-  ‘Excel’ has no caption: the caption of a table is left out, with a
-  warning, and
-  [`save_as_xlsx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_xlsx.md)
-  names the sheet after the table. Numbers are written as they are
-  displayed, as text, so that the decimal mark of the table is the one
-  shown: they cannot be summed in ‘Excel’. A cell holds text: a line
-  break and a tab are written as the characters a cell shows, a link and
-  markdown for Quarto
-  ([`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md))
-  keep their text, and an image, an equation or a field are left out;
-  one warning names what was left out or lost. A column of the sheet
-  that already has another width keeps it, and a warning names it;
-  `widths = FALSE` leaves the widths of the sheet alone. A table may be
-  named as the sheet of the template (“Feuil1”). Requires ‘officer’
-  0.7.11.
-
+  Numbers are written as they are displayed, as text, so ‘Excel’ cannot
+  sum them. Requires ‘officer’ 0.7.10.
+- What a format cannot write is left out with one warning per table, of
+  classes `flextable_left_out` and `officer_left_out`, which
+  `options(officer.left_out_warnings = FALSE)` silences: see
+  [`?flextable`](https://davidgohel.github.io/flextable/dev/reference/flextable.md).
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
   [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
-  gain an argument `oversized` for the groups of rows higher than the
-  page (and the columns wider than the page): by default they are kept
-  whole and a single warning names them, `"keep"` keeps them silently,
-  `"split"` cuts the groups of rows between their rows. They passed in
-  silence, and the pages were higher or wider than asked.
-
-- [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  gain `oversized`, for the groups larger than the page;
+  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
   gains `group` (and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
-  gains `group_cols`): groups of columns kept together on a page, given
-  by their first columns or read in the merged cells of the header with
-  `"header"`. The groups of the header are nested, one level per header
-  row: with `oversized = "split"`, a group too wide is cut along the
-  groups of the next header row, then between its columns.
-
-- A table can start a new page in ‘Word’ and RTF documents:
-  `set_table_properties(opts_word = list(page_break_before = TRUE))`
-  sets the ‘Word’ paragraph option “Page break before” on its first row,
-  or on its caption when the caption is above the table.
-  [`body_add_flextable()`](https://davidgohel.github.io/flextable/dev/reference/body_add_flextable.md)
-  and
-  [`rtf_add()`](https://davidgohel.github.io/officer/reference/rtf_add.html)
-  add before such a table an empty hidden paragraph that takes no room:
-  a table that fills its page leaves no blank page and two tables in a
-  row are not joined.
+  `group_cols`); `max_height` can give the first page its own height;
+  new
+  [`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md)
+  measures the groups before splitting.
+- A table can start a new page in ‘Word’ and RTF:
+  `set_table_properties(opts_word = list(page_break_before = TRUE))`,
+  and `page_break_before` in
   [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
   and
-  [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
-  gain `page_break_before`: each table but the first (or its title)
-  starts a new page, for the pieces made by
-  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md).
-  Requires ‘officer’ 0.7.10.
-
-- New
-  [`split_sizes()`](https://davidgohel.github.io/flextable/dev/reference/split_sizes.md):
-  the height of each group of rows, the width of each group of columns
-  and what is repeated on every page, measured as
-  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md),
-  [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
+  [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md).
+- [`keep_with_next()`](https://davidgohel.github.io/flextable/dev/reference/keep_with_next.md)
   and
-  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
-  measure them, to choose before splitting what to do with the groups
-  that do not fit.
+  [`paginate()`](https://davidgohel.github.io/flextable/dev/reference/paginate.md)
+  apply to LaTeX and Typst, and an exact row height to Typst.
+- Typst writes the background of a text, and keeps the transparency of
+  colours.
+- HTML writes the East Asian and complex script fonts of a text.
+- Large tables are written two to seven times faster in every format.
 
-- [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
-  and
-  [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md):
-  `max_height` can be two values, the height of the first page then of
-  the next ones, for a first page that shares its space with a title.
+### Changes
 
-### changes
+- [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
+  and `print(preview = )` keep the alignment set on the table: their
+  `align` argument is `NULL` by default.
+- RTF:
+  [`highlight()`](https://davidgohel.github.io/flextable/dev/reference/highlight.md)
+  takes any colour, written as given.
+- Typst: lines have the height they have in ‘Word’; tables in Typst
+  documents are higher.
 
-- PowerPoint: the caption of a table is left out with a warning, where
-  it was left out silently. A caption is a notion of a document (Word,
-  RTF, PDF, HTML): a slide has none, nor a sheet of ‘Excel’. This
-  applies to
-  [`ph_with()`](https://davidgohel.github.io/officer/reference/ph_with.html),
-  [`save_as_pptx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_pptx.md)
-  and R Markdown documents rendered to PowerPoint.
-
-- Typst: lines have the height of a line in Word, the line height of the
-  font times the line spacing, as in the other outputs. Typst measured
-  them from the cap height to the baseline, so that tables were lower
-  than in Word, HTML or PDF; tables in Quarto documents rendered to
-  Typst are now higher.
-
-### issues
+### Fixes
 
 - [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
   and
   [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
-  no longer stop on a Word field
-  ([`as_word_field()`](https://davidgohel.github.io/flextable/dev/reference/as_word_field.md)):
-  “missing value where TRUE/FALSE needed”. A field has no text, its
-  width was measured as `NA`, and the line layout stopped on it. A
-  drawing has no field to compute, so the field is left out, as in HTML.
-
+  no longer stop on a Word field, and draw struck-through text.
 - [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
-  no longer starts the document with an empty paragraph. It put one
-  before every table, the first included, so that the first table began
-  one empty line (about 14 points) below the top of the page, where
+  no longer starts the document with an empty paragraph, and
   [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
-  puts it at the top. Tables after the first are still separated by an
-  empty paragraph, without which Word joins two tables that touch.
-
-- [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md)
-  separates two tables with an empty paragraph, as
-  [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
-  does: without titles or `page_break_before`, the second table started
-  on the bottom border of the first, and the two read as one.
-
-- [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md),
-  [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
-  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draw
-  struck-through text: the strike was never passed to the grid output,
-  so a struck text came out plain. A segment is drawn across the text at
-  half the height of its lower case letters, in its colour, also for
-  superscripts, subscripts and text broken across lines.
-
-- a text both underlined and struck through lost its underline in HTML
-  and LaTeX: the strike replaced it (`text-decoration:line-through`
-  alone, `\\sout{}` alone). Both are now written,
-  `text-decoration:underline line-through` and `\\underline{\\sout{}}`,
-  as Word, PowerPoint, RTF and Typst already did.
-
-- the documentation of `opts_pdf(float = )` and `ft.latex.float` now
-  says that only `'none'` lets a table break across pages: a floating or
-  wrapped table must fit on one page, and LaTeX drops the rows that do
-  not fit (a 70-row table in `'float'` showed its first 37 rows).
-
-- `footnote(inline = TRUE)` adds the notes to the last footer line only
-  if that line already holds notes (its text starts with a superscript)
-  or is empty. Any other line, a source or a total, is left alone and
-  the notes get a line of their own: they were glued to it
-  (`"Source : comptaaPrix HT."`). The separator `sep` now goes between
-  the notes and no longer after the last one (`"aPrix HT.; bRupture."`
-  instead of `"aPrix HT.; bRupture.; "`).
-
-- the documentation of `set_flextable_defaults(table.layout = )` said
-  the default was ‘autofit’; it is ‘fixed’.
-
+  separates two tables with one.
+- A text both underlined and struck through keeps its underline in HTML
+  and LaTeX.
+- `footnote(inline = TRUE)` no longer glues the notes to a footer line
+  of another kind, and `sep` no longer ends the last note.
 - [`fmt_signif_after_zeros()`](https://davidgohel.github.io/flextable/dev/reference/fmt_signif_after_zeros.md)
-  rounds the digits it keeps after the leading zeros, as asked in
-  [\#572](https://github.com/davidgohel/flextable/issues/572), instead
-  of cutting them: `0.00000004567` gives `"0.0000000457"` (it gave
-  `"0.0000000456"`) and `1.2399` gives `"1.240"` (it gave `"1.239"`).
-  Values are rounded with
-  [`round()`](https://rdrr.io/r/base/Round.html), and a value whose
-  decimals all round away is shown as an integer: `9.9999` gives `"10"`.
-  `Inf` is shown as `"Inf"` (it gave `"."`). The last digit shown can
-  differ from previous versions.
-
-- The `flextable-qmd` filter keeps, in ‘Word’ documents, the text around
-  an
-  [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md)
-  chunk that holds an image: the paragraph of the cell was replaced by
-  the chunk alone, and the text before and after it was lost without a
-  message. The paragraph properties of such a cell (alignment, padding)
-  are still those of the document.
-
+  rounds the digits it keeps
+  ([\#572](https://github.com/davidgohel/flextable/issues/572)).
+- The `flextable-qmd` filter keeps the text around an image in ‘Word’.
 - [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
-  compiles with embedded images over 30 KB: its base64 decoder, written
-  in Typst, made one loop iteration per 4 characters and Typst stops a
-  loop after 10000 iterations (“loop seems to be infinite”). The decoder
-  works by slices; a 1 MB image compiles.
-
+  compiles with embedded images over 30 KB.
 - [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
   and
   [`split_to_pages()`](https://davidgohel.github.io/flextable/dev/reference/split_to_pages.md)
-  on a table of one column: the pages had a body that was no longer a
-  data.frame, and could not be exported.
-  [`add_body_row()`](https://davidgohel.github.io/flextable/dev/reference/add_body_row.md)
-  failed on a table of one column.
+  work on a table of one column, and splitting keeps merged cells, on
+  each page they cross.
+- LaTeX: a backslash or a caret in the text no longer breaks the
+  compilation, a caption repeated on each page no longer repeats its
+  label, and highlighted text has no margin.
+- HTML and PDF: an equation with `\tag{}` no longer stops the table; it
+  is shown without its number.
 
-- [`split_columns()`](https://davidgohel.github.io/flextable/dev/reference/split_columns.md)
-  and
-  [`split_rows()`](https://davidgohel.github.io/flextable/dev/reference/split_rows.md)
-  keep the merged cells: a merge was lost on every page as soon as one
-  merge of the part was cut. A merge cut by a page is now merged on each
-  page, its content shown on both sides (a header “Visit 2” over three
-  columns cut after the first one gives “Visit 2” on both pages).
+### Documentation
 
-- LaTeX: backslashes in the text are written `\textbackslash{}`; they
-  were written `\textbackslash` and joined the letters after them into
-  an undefined command (`\bar` gave `\textbackslashbar`), which stopped
-  the compilation.
-
-- LaTeX: carets in the text are written `\textasciicircum{}`; they were
-  preceded by `\\`, a line break.
-
-- LaTeX: the caption repeated on each page of a long table no longer
-  carries the bookdown label, which was defined several times.
-
-- LaTeX: highlighted text has no margin around it anymore, and the
-  height of the font whatever the letters, as in HTML and Word.
-
-- [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
-  documentation: [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html)
-  is no longer listed among the devices that draw text as measured.
-  Cairo devices round the width of each character, so that text drifts
-  as it gets longer; use a ‘ragg’, ‘svglite’ or ‘ggiraph’ device
+- `opts_pdf(float = )`: only `'none'` lets a table break across pages.
+- `set_flextable_defaults(table.layout = )`: the default is ‘fixed’.
+- [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md):
+  Cairo devices do not draw text as measured; use ‘ragg’, ‘svglite’ or
+  ‘ggiraph’
   ([\#739](https://github.com/davidgohel/flextable/issues/739)).
-
-- The help page of
-  [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md)
-  explains how to align numbers on their decimal mark in Word and RTF
+- [`tab_settings()`](https://davidgohel.github.io/flextable/dev/reference/tab_settings.md):
+  how to align numbers on their decimal mark
   ([\#549](https://github.com/davidgohel/flextable/issues/549),
-  [\#635](https://github.com/davidgohel/flextable/issues/635)).
-
-- HTML and PDF: an equation with `\tag{}` stopped the rendering of the
-  table (“works only in display equations”, “not allowed here”). The
-  equation is now displayed, without its number.
+  [\#635](https://github.com/davidgohel/flextable/issues/635)), and what
+  a tab does in each format.
 
 ## flextable 0.10.5
 

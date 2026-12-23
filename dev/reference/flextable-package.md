@@ -99,6 +99,25 @@ formatting, styling, or content operations. See the corresponding
 manual:
 \<[`Selectors in flextable`](https://davidgohel.github.io/flextable/dev/reference/flextable_selectors.md)\>.
 
+## What a format cannot write
+
+A format has no place for some content: a slide and a sheet of 'Excel'
+have no caption, and a cell of 'Excel' holds no field and no image. Such
+content is left out, the rest is written, and a warning says what was
+left out. The transparency of a colour (`"#FFCC9980"`) is kept in HTML,
+PowerPoint, Typst and an image; 'Word', RTF, LaTeX and 'Excel' have no
+place for it, so the colour is written opaque, and a warning says so. An
+'autofit' layout and the width of the table are said where they are
+lost, see
+[`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md).
+What has no meaning in a format is not said: the address of a link in an
+image, the alignment of a table on a slide, `keep_with_next` where there
+are no pages. These warnings, and only these, have the classes
+`flextable_left_out` and `officer_left_out`, the class 'officer' gives
+to its own. Silence them for the session with
+`options(officer.left_out_warnings = FALSE)`, which silences those of
+'officer' too.
+
 ## See also
 
 <https://davidgohel.github.io/flextable/>,

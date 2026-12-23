@@ -8,7 +8,7 @@ used in an interactive context.
 
 ``` r
 # S3 method for class 'flextable'
-print(x, preview = "html", align = "center", ...)
+print(x, preview = "html", align = NULL, ...)
 ```
 
 ## Arguments
@@ -26,7 +26,9 @@ print(x, preview = "html", align = "center", ...)
 
 - align:
 
-  left, center (default) or right. Only for docx/html/pdf.
+  `NULL` (default), or left, center or right, for the "html", "docx" and
+  "pdf" previews. The table is placed as its own alignment says
+  (`set_table_properties(align = )`); a value given here replaces it.
 
 - ...:
 

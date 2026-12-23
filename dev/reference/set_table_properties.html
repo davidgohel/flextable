@@ -17,7 +17,7 @@ table width is used (as a percentage)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.028</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.049</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,12 @@ table width is used (as a percentage).</p>
 
 
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
-<dd><p>'autofit' or 'fixed' algorithm. Default to 'fixed'.</p></dd>
+<dd><p>'autofit' or 'fixed' algorithm. Default to 'fixed'. An
+'autofit' layout lets HTML, Word, LaTeX, Typst and RTF work out the
+widths of the columns from their content. A slide, a sheet of 'Excel' and
+an image have no such layout: there the columns keep the widths of the
+table, and a warning says so; measure them with <code><a href="autofit.html">autofit()</a></code> or set them
+with <code><a href="width.html">width()</a></code>.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -84,15 +89,17 @@ table width is used (as a percentage).</p>
 output format. Users should consider it as a minimum width.
 In HTML, it is the minimum width of the space that the
 table should occupy. In Word, it is a preferred size and Word
-may decide not to strictly stick to it. It has no effect on
-PowerPoint and PDF output. Its default value is 0, as an effect, it
-only use necessary width to display all content. It is not used by the
-PDF output.</p></dd>
+may decide not to strictly stick to it. It is used only with an
+'autofit' layout. LaTeX, RTF, PowerPoint, 'Excel' and an image have no
+place for it, and a warning says so when it is set. Its default value is
+0, as an effect, it only use necessary width to display all content.</p></dd>
 
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
-<dd><p>alignment in document (only Word, HTML and PDF),
-supported values are 'left', 'center' and 'right'.</p></dd>
+<dd><p>alignment in document (Word, HTML, PDF, Typst and RTF),
+supported values are 'left', 'center' and 'right'. A slide, a sheet and
+an image have no container to align a table in: it is ignored there,
+without a warning.</p></dd>
 
 
 <dt id="arg-opts-html">opts_html<a class="anchor" aria-label="anchor" href="#arg-opts-html"></a></dt>

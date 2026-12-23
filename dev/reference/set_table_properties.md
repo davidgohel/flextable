@@ -34,7 +34,14 @@ set_table_properties(
 
 - layout:
 
-  'autofit' or 'fixed' algorithm. Default to 'fixed'.
+  'autofit' or 'fixed' algorithm. Default to 'fixed'. An 'autofit'
+  layout lets HTML, Word, LaTeX, Typst and RTF work out the widths of
+  the columns from their content. A slide, a sheet of 'Excel' and an
+  image have no such layout: there the columns keep the widths of the
+  table, and a warning says so; measure them with
+  [`autofit()`](https://davidgohel.github.io/flextable/dev/reference/autofit.md)
+  or set them with
+  [`width()`](https://davidgohel.github.io/flextable/dev/reference/width.md).
 
 - width:
 
@@ -42,14 +49,17 @@ set_table_properties(
   Users should consider it as a minimum width. In HTML, it is the
   minimum width of the space that the table should occupy. In Word, it
   is a preferred size and Word may decide not to strictly stick to it.
-  It has no effect on PowerPoint and PDF output. Its default value is 0,
-  as an effect, it only use necessary width to display all content. It
-  is not used by the PDF output.
+  It is used only with an 'autofit' layout. LaTeX, RTF, PowerPoint,
+  'Excel' and an image have no place for it, and a warning says so when
+  it is set. Its default value is 0, as an effect, it only use necessary
+  width to display all content.
 
 - align:
 
-  alignment in document (only Word, HTML and PDF), supported values are
-  'left', 'center' and 'right'.
+  alignment in document (Word, HTML, PDF, Typst and RTF), supported
+  values are 'left', 'center' and 'right'. A slide, a sheet and an image
+  have no container to align a table in: it is ignored there, without a
+  warning.
 
 - opts_html:
 

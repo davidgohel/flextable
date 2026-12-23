@@ -10,7 +10,7 @@ save_as_docx(
   values = NULL,
   path,
   pr_section = NULL,
-  align = "center",
+  align = NULL,
   page_break_before = FALSE
 )
 ```
@@ -41,7 +41,10 @@ save_as_docx(
 
 - align:
 
-  left, center (default) or right.
+  `NULL` (default), or left, center or right. Each table is placed as
+  its own alignment says, set with `set_table_properties(align = )` and
+  centred by default (`set_flextable_defaults(table_align = )`); a value
+  given here replaces it for every table of the document.
 
 - page_break_before:
 
