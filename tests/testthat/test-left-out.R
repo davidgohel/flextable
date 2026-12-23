@@ -205,3 +205,10 @@ test_that("an empty caption is not said to be left out", {
   expect_length(on_slide(set_caption(ft, "", autonum = officer::run_autonum())), 1)
   expect_length(said_left_out(save_as_xlsx(set_caption(ft, ""), path = tempfile(fileext = ".xlsx"))), 0)
 })
+
+test_that("tab stops are written in PowerPoint, not left out", {
+  ft <- flextable(data.frame(x = c("\t1.5", "\t123.25")))
+  ft <- tab_settings(ft, j = 1, value = officer::fp_tabs(officer::fp_tab(pos = 1, style = "decimal")))
+  expect_no_warning(x <- gen_raw_pml(ft), class = "officer_left_out")
+  expect_match(x, "<a:tabLst><a:tab pos=\"914400\" algn=\"dec\"/></a:tabLst>", fixed = TRUE)
+})

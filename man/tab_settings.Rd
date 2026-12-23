@@ -28,14 +28,16 @@ Specifying the positions and types of tabulation marks in table
 paragraphs helps organize content, especially in clinical tables,
 by aligning numbers properly.
 
-These positions and types are only used in Word and RTF outputs.
+These positions and types are only used in Word, RTF and PowerPoint
+outputs.
 
 To align numbers on their decimal mark, the cells must be left aligned
 (numeric columns are right aligned by default, see \code{\link[=align]{align()}}). If the
 decimal tab is the only tab of the cell, do not add \verb{\\t} to the content:
-'Word' aligns the number by itself. With several tabs, add one \verb{\\t} per
-tab, as in the example. See the section "Decimal tabs in a table cell" of
-\code{\link[officer:fp_tabs]{officer::fp_tabs()}}.
+'Word' aligns the number by itself; 'PowerPoint' needs the \verb{\\t}, so the
+same content cannot be right in both. With several tabs, add one \verb{\\t} per
+tab, as in the example: it is right in both. See the section "Decimal tabs
+in a table cell" of \code{\link[officer:fp_tabs]{officer::fp_tabs()}}.
 }
 \section{A tab in each format}{
 
@@ -44,8 +46,8 @@ depends on the tab stops the format has:
 \itemize{
 \item 'Word' and RTF: the text moves to the next tab stop, those set here or
 the default ones of the document.
-\item 'PowerPoint': the text moves to the next default tab stop of the slide;
-the tab stops set here are not written.
+\item 'PowerPoint': the text moves to the next tab stop, those set here or
+the default ones of the slide.
 \item HTML, LaTeX, Typst and the images of \code{\link[=gen_grob]{gen_grob()}} and \code{\link[=save_as_image]{save_as_image()}}
 have no tab stops: a tab is a space of one em.
 \item 'Excel' has no tab stops either: the tab is kept in the cell as a
