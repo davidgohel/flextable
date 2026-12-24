@@ -496,6 +496,14 @@ gen_raw_wml <- function(
   }
 
   properties_str <- to_wml(pt, add_ns = FALSE)
+  if (x$properties$layout %in% "autofit") {
+    properties_str <- paste0(
+      properties_str,
+      "<w:tblGrid>",
+      strrep("<w:gridCol/>", length(x$col_keys)),
+      "</w:tblGrid>"
+    )
+  }
 
   out <- paste0(out, properties_str)
 

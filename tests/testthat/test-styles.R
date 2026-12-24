@@ -208,3 +208,8 @@ test_that("a page break before a table follows the style of its paragraph", {
   x <- flextable:::gen_raw_wml(ft, page_break_before = TRUE)
   expect_match(x, "<w:pPr><w:pStyle [^>]*/><w:pageBreakBefore/>")
 })
+
+test_that("an autofit table has a grid, without widths", {
+  ft <- set_table_properties(flextable(data.frame(a = 1, b = 2)), layout = "autofit")
+  expect_match(gen_raw_wml(ft), "<w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>", fixed = TRUE)
+})
