@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.057</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.058</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +57,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-10-6">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-10-6"></a></h3>
-<ul><li>PowerPoint: a <code>hansi.family</code> different from the font of the text is left out with a warning; it was written as the symbol font, where it changed nothing.</li>
+<ul><li>
+<code><a href="https://davidgohel.github.io/officer/reference/to_html.html" class="external-link">to_html()</a></code> writes the caption set by <code><a href="../reference/set_caption.html">set_caption()</a></code>, as <code><a href="../reference/htmltools_value.html">htmltools_value()</a></code> does; it was dropped.</li>
+<li>PowerPoint: a <code>hansi.family</code> different from the font of the text is left out with a warning; it was written as the symbol font, where it changed nothing.</li>
 <li>
 <code><a href="../reference/style.html">style()</a></code> with <code>pr_t = fp_text_lite(...)</code> no longer erases the properties it is not given, such as a bold or a colour set before.</li>
 <li>

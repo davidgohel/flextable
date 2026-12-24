@@ -30,7 +30,9 @@ to_html(x, type = c("table", "img"), ...)
 
 If `type='img'`, the result will be a string containing HTML code of an
 image tag, otherwise, the result will be a string containing HTML code
-of a table tag.
+of a table tag, with the caption set by
+[`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md)
+if any.
 
 ## See also
 

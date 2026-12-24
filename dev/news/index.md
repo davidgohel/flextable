@@ -62,6 +62,12 @@
 
 ### Fixes
 
+- [`to_html()`](https://davidgohel.github.io/officer/reference/to_html.html)
+  writes the caption set by
+  [`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md),
+  as
+  [`htmltools_value()`](https://davidgohel.github.io/flextable/dev/reference/htmltools_value.md)
+  does; it was dropped.
 - PowerPoint: a `hansi.family` different from the font of the text is
   left out with a warning; it was written as the symbol font, where it
   changed nothing.
