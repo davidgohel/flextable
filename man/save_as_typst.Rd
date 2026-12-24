@@ -33,10 +33,11 @@ fetched from the Typst package registry on first compilation.
 }
 \section{caption}{
 
-Captions set with \code{\link[=set_caption]{set_caption()}} and the names of the flextables are not
-written: the file only contains the tables. In a Quarto document rendered
-to Typst, the caption is the one of the chunk (\code{tbl-cap}), managed by
-Quarto.
+The caption set with \code{\link[=set_caption]{set_caption()}} is written as a Typst figure caption,
+above the table, with the formatting of its chunks; with an \code{autonum}, Typst
+numbers it and its bookmark becomes a label (\verb{@bookmark}). The names of the
+flextables are not written. In a Quarto document rendered to Typst, the
+caption is the one of the chunk (\code{tbl-cap}), managed by Quarto.
 }
 
 \examples{

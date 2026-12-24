@@ -37,6 +37,10 @@
 
 ## Fixes
 
+- `save_as_typst()` writes the caption set by `set_caption()`, formatted, as
+  a Typst figure caption, numbered with `autonum`.
+- Under Quarto, a caption set with `set_caption()` is not written, since Quarto
+  writes the one of `tbl-cap`: a warning now says so, once per document.
 - `to_html()` writes the caption set by `set_caption()`, as `htmltools_value()`
   does; it was dropped.
 - PowerPoint: a `hansi.family` different from the font of the text is left

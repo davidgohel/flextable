@@ -542,7 +542,7 @@ typst_content_strs <- function(x, image_mode = "path", chunk_data = information_
 
 # -- top-level entry point ---------------------------------------------------
 
-gen_raw_typst <- function(x, image_mode = "path") {
+gen_raw_typst <- function(x, image_mode = "path", caption = NULL) {
   chunk_data <- information_data_chunk(x)
   codes <- typst_content_strs(x, image_mode = image_mode, chunk_data = chunk_data)
 
@@ -628,12 +628,14 @@ gen_raw_typst <- function(x, image_mode = "path") {
     "#set par(justify: false, leading: 0pt)\n",
     if (unbreakable) "#block(breakable: false)[\n",
     sprintf("#align(%s)[\n", align),
+    caption$open,
     "#table(\n",
     sprintf("  columns: %s,\n", cols),
     rows_arg,
     "  stroke: none,\n",
     paste0(parts, collapse = "\n"),
     "\n)\n",
+    caption$close,
     "]\n",
     if (unbreakable) "]\n",
     "]\n"
@@ -683,10 +685,11 @@ typst_b64_decoder <- function() {
 #' `typst compile`. Equations require the `mitex` Typst package, which is
 #' fetched from the Typst package registry on first compilation.
 #' @section caption:
-#' Captions set with [set_caption()] and the names of the flextables are not
-#' written: the file only contains the tables. In a Quarto document rendered
-#' to Typst, the caption is the one of the chunk (`tbl-cap`), managed by
-#' Quarto.
+#' The caption set with [set_caption()] is written as a Typst figure caption,
+#' above the table, with the formatting of its chunks; with an `autonum`, Typst
+#' numbers it and its bookmark becomes a label (`@bookmark`). The names of the
+#' flextables are not written. In a Quarto document rendered to Typst, the
+#' caption is the one of the chunk (`tbl-cap`), managed by Quarto.
 #' @param ... flextable objects, possibly named.
 #' @param values a list of flextable objects. If provided, `...` is ignored.
 #' @param path Typst file to be created.
@@ -713,7 +716,7 @@ save_as_typst <- function(
 
   bodies <- vapply(
     values,
-    function(z) gen_raw_typst(z, image_mode = "embed"),
+    function(z) gen_raw_typst(z, image_mode = "embed", caption = caption_default_typst(z)),
     NA_character_
   )
 

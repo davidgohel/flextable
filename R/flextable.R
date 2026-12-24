@@ -218,13 +218,13 @@ qflextable <- function(data) {
 #' technical reasons, the caption should not be defined within an HTML or XML block.
 #' Therefore, when using 'flextable', the ability to format the caption content is
 #' lost (this limitation does not apply to PDF documents).
-#' - HTML and PDF documents created with Quarto handle captions and
-#' cross-references differently. Quarto replaces captions with 'tbl-cap' and 'label'
-#' values.
-#' - Word documents created with Quarto present another specific case.
-#' Currently, Quarto does not inject captions using the 'tbl-cap' and label values.
-#' However, this is a temporary situation that is expected to change in the future.
-#' The 'flextable' package will adapt accordingly as Quarto evolves.
+#' - In documents created with Quarto (HTML, PDF, Typst and Word), Quarto writes
+#' the caption itself from the chunk options `tbl-cap` and `label`. A caption set
+#' with `set_caption()` is not written, and a warning says so, once per document.
+#' `tbl-cap` accepts Markdown (bold, italic, code).
+#' - With [save_as_html()], [save_as_docx()], [save_as_rtf()], [save_as_typst()],
+#' [to_html()], [htmltools_value()] and the 'officer' functions, the caption keeps
+#' the formatting of its chunks.
 #' - When using the `body_add_flextable()` function, all the options
 #' specified with `set_caption()` will be enabled.
 #'

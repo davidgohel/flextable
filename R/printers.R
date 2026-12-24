@@ -472,7 +472,11 @@ knit_to_typst <- function(x, bookdown = FALSE, quarto = FALSE) {
   x <- flextable_global$defaults$post_process_all(x)
   x <- fix_border_issues(x)
 
-  str <- gen_raw_typst(x)
+  caption <- NULL
+  if (!quarto) {
+    caption <- caption_default_typst(x, topcaption = !isFALSE(opts_current_table()$topcaption))
+  }
+  str <- gen_raw_typst(x, caption = caption)
 
   # equations rely on the mitex Typst package; emit the import once,
   # right before a table that contains at least one equation. Users can
@@ -733,6 +737,9 @@ print.flextable <- function(x, preview = "html", align = NULL, ...) {
 knit_print.flextable <- function(x, ...) {
   is_bookdown <- is_in_bookdown()
   is_quarto <- is_in_quarto()
+  if (is_quarto) {
+    warn_quarto_caption(x)
+  }
 
   x <- knitr_update_properties(x, bookdown = is_bookdown, quarto = is_quarto)
 
@@ -1363,6 +1370,27 @@ is_in_bookdown <- function() {
   isTRUE(opts_knit$get("bookdown.internal.label")) &&
     isTRUE(!is_rdocx_document)
 }
+warn_quarto_caption <- function(x) {
+  if (!has_caption(x)) {
+    return(invisible())
+  }
+  document <- knitr::current_input(dir = TRUE)
+  if (is.null(document)) {
+    document <- ""
+  }
+  if (identical(flextable_global$quarto_caption_warned, document)) {
+    return(invisible())
+  }
+  flextable_global$quarto_caption_warned <- document
+  warn_left_out(
+    paste0(
+      "Left out under Quarto: the caption set with `set_caption()`. ",
+      "Quarto writes the caption itself, from the chunk option `tbl-cap`."
+    ),
+    hint = "Use `#| tbl-cap:` with `#| label: tbl-...` in the chunk; Markdown is allowed there."
+  )
+}
+
 is_in_quarto <- function() {
   if (getRversion() >= numeric_version("4.4.0")) {
     isTRUE(knitr::opts_knit$get("quarto.version") > 0)

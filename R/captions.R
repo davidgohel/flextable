@@ -653,6 +653,39 @@ caption_chunks_html <- function(x) {
   list(html = caption_chunks_str, css = css)
 }
 
+caption_chunks_typst <- function(x) {
+  if (!x$caption$simple_caption) {
+    runs <- runs_as_typst(x, chunk_data = x$caption$value)
+    paste0(runs$span_tag, collapse = "")
+  } else {
+    gsub("\n", "#linebreak()", typst_escape(x$caption$value), fixed = TRUE)
+  }
+}
+
+caption_default_typst <- function(x, topcaption = TRUE) {
+  if (!has_caption(x)) {
+    return(NULL)
+  }
+  autonum <- x$caption$autonum
+  numbering <- if (has_autonum(x)) '"1"' else "none"
+  supplement <- ""
+  if (has_autonum(x) && !is.null(autonum$pre_label)) {
+    supplement <- sprintf(", supplement: [%s]", typst_escape(trimws(autonum$pre_label)))
+  }
+  label <- ""
+  if (!is.null(autonum$bookmark)) {
+    label <- sprintf(" <%s>", autonum$bookmark)
+  }
+  list(
+    open = sprintf(
+      "#figure(kind: table, numbering: %s%s, caption: figure.caption(position: %s)[%s])[\n",
+      numbering, supplement, if (topcaption) "top" else "bottom",
+      caption_chunks_typst(x)
+    ),
+    close = paste0("]", label, "\n")
+  )
+}
+
 caption_chunks_latex <- function(x) {
   if (!x$caption$simple_caption) {
     caption_str <- runs_as_latex(x = x, chunk_data = x$caption$value)
