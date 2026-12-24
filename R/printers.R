@@ -134,7 +134,7 @@ flextable_to_rmd <- function(x, ...) {
 #' @return If `type='img'`, the result will be a string
 #' containing HTML code of an image tag, otherwise, the
 #' result will be a string containing HTML code of
-#' a table tag.
+#' a table tag, with the caption set by [set_caption()] if any.
 #' @family flextable_output_export
 #' @examples
 #' library(officer)
@@ -156,11 +156,12 @@ to_html.flextable <- function(x, type = c("table", "img"), ...) {
       system.file(package = "flextable", "web_1.1.3", "tabwid.css"),
       encoding = "UTF-8"
     )
+    caption <- caption_default_html(x)
     str <- gen_raw_html(
       x,
       class = "tabwid",
-      caption = "",
-      manual_css = paste0(manual_css, collapse = "\n")
+      caption = caption,
+      manual_css = paste0(c(manual_css, attr(caption, "css")), collapse = "\n")
     )
     # `to_html()` returns a standalone string that does not carry html
     # dependencies; like `tabwid.css` above, the KaTeX stylesheet (math

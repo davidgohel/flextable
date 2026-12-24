@@ -37,6 +37,8 @@
 
 ## Fixes
 
+- `to_html()` writes the caption set by `set_caption()`, as `htmltools_value()`
+  does; it was dropped.
 - PowerPoint: a `hansi.family` different from the font of the text is left
   out with a warning; it was written as the symbol font, where it changed
   nothing.

@@ -18,7 +18,7 @@
 If \code{type='img'}, the result will be a string
 containing HTML code of an image tag, otherwise, the
 result will be a string containing HTML code of
-a table tag.
+a table tag, with the caption set by \code{\link[=set_caption]{set_caption()}} if any.
 }
 \description{
 Generate HTML code of corresponding
