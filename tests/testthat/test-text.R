@@ -367,7 +367,8 @@ test_that("equations get the size and the color of the chunk", {
 
   pml <- flextable:::runs_as_pml(ft)$par_nodes_str
   expect_match(pml[2], "<m:r>\\s*<a:rPr sz=\"1600\">")
-  expect_match(pml[3], "<a:srgbClr val=\"FF0000\">", fixed = TRUE)
+  expect_match(pml[3], "<m:ctrlPr>\\s*<a:rPr sz=\"1600\">\\s*<a:solidFill>\\s*<a:srgbClr val=\"FF0000\"")
+  expect_no_match(pml[3], "^<a:rPr")
 })
 
 test_that("equation run properties", {

@@ -229,12 +229,7 @@ gen_raw_pml <- function(
   )
   tab_data <- merge(tab_data, txt_data, by = c(".part", ".row_id", ".col_id"))
 
-  tab_data[
-    tab_data$is_empty %in% TRUE,
-    c("fp_par_xml") := list(
-      paste0(.SD$fp_par_xml, .SD$fp_txt_default)
-    )
-  ]
+  tab_data[, c("end_par_xml") := list(ifelse(.SD$is_empty %in% TRUE, .SD$fp_txt_default, ""))]
   tab_data[, c("fp_txt_default", "is_empty") := list(NULL, NULL)]
 
   tab_data <- merge(tab_data, span_data, by = c(".part", ".row_id", ".col_id"))
@@ -248,12 +243,13 @@ gen_raw_pml <- function(
         "<a:p>",
         .SD$fp_par_xml,
         .SD$par_nodes_str,
+        .SD$end_par_xml,
         "</a:p>",
         "</a:txBody>"
       )
     )
   ]
-  tab_data[, c("fp_par_xml", "par_nodes_str") := list(NULL, NULL)]
+  tab_data[, c("fp_par_xml", "par_nodes_str", "end_par_xml") := list(NULL, NULL, NULL)]
 
   tab_data[,
     c("pml") := list(

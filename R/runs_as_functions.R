@@ -824,6 +824,7 @@ runs_as_pml <- function(
     list(is_empty = all(.SD$text_nodes_str %in% "<a:t></a:t>")),
     by = c(".part", ".row_id", ".col_id")
   ]
+  txt_data[runs_types_lst$is_equation, c("rpr") := list("")]
   txt_data[,
     c("par_nodes_str") := list(
       paste0(.SD$opening_tag, .SD$rpr, .SD$text_nodes_str, .SD$closing_tag)

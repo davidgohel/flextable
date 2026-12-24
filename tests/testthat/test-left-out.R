@@ -247,3 +247,11 @@ test_that("a high ANSI font is said left out of a slide, not written", {
   expect_no_match(x, "a:sym", fixed = TRUE)
   expect_no_warning(gen_raw_pml(flextable(data.frame(x = "été"))), class = "officer_left_out")
 })
+
+test_that("an empty cell on a slide ends its paragraph with its properties", {
+  x <- gen_raw_pml(flextable(data.frame(a = c("x", ""))))
+  p <- regmatches(x, gregexpr("<a:p>.*?</a:p>", x))[[1]]
+  empty <- p[grepl("endParaRPr", p)]
+  expect_true(length(empty) > 0)
+  expect_true(all(grepl("</a:endParaRPr></a:p>$", empty)))
+})
