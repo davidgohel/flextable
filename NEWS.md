@@ -37,6 +37,9 @@
 
 ## Fixes
 
+- PowerPoint: a `hansi.family` different from the font of the text is left
+  out with a warning; it was written as the symbol font, where it changed
+  nothing.
 - `style()` with `pr_t = fp_text_lite(...)` no longer erases the properties
   it is not given, such as a bold or a colour set before.
 - `save_as_image()` and `gen_grob()` no longer stop on a Word field, and

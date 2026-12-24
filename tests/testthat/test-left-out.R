@@ -239,3 +239,11 @@ test_that("tab stops in cells not left aligned are said", {
   expect_warning(gen_raw_pml(ft), "left-aligned cells in PowerPoint", class = "officer_left_out")
   expect_warning(rtf_rows(ft), "left-aligned cells in RTF", class = "officer_left_out")
 })
+
+test_that("a high ANSI font is said left out of a slide, not written", {
+  ft <- flextable(data.frame(x = "été"))
+  ft <- style(ft, pr_t = officer::fp_text_lite(hansi.family = "Courier New"))
+  expect_warning(x <- gen_raw_pml(ft), "high ANSI font", class = "officer_left_out")
+  expect_no_match(x, "a:sym", fixed = TRUE)
+  expect_no_warning(gen_raw_pml(flextable(data.frame(x = "été"))), class = "officer_left_out")
+})

@@ -162,8 +162,8 @@ gen_raw_pml <- function(
   cy = 0
 ) {
   warn_layout_left_out(value, "PowerPoint", autofit = TRUE)
-  warn_style_left_out(value, "PowerPoint", lost = c("paragraph border", "paragraph shading"))
   chunk_data <- information_data_chunk(value)
+  warn_style_left_out(value, "PowerPoint", lost = c("high ANSI font", "paragraph border", "paragraph shading"), chunk_data = chunk_data)
   cell_attributes <- information_data_cell(value)
   par_attributes <- information_data_paragraph(value)
   warn_tabs_not_left(par_attributes, "PowerPoint")

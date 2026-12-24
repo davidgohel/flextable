@@ -474,8 +474,9 @@ warn_height_left_out <- function(x, where, rules = c("atleast", "exact")) {
 warn_style_left_out <- function(
   x,
   where,
-  lost = c("script fonts", "paragraph border", "paragraph shading",
-           "tab stops", "indentation", "cell margins", "border style"),
+  lost = c("script fonts", "high ANSI font", "paragraph border",
+           "paragraph shading", "tab stops", "indentation", "cell margins",
+           "border style"),
   chunk_data = information_data_chunk(x)
 ) {
   asked <- character(0)
@@ -489,6 +490,15 @@ warn_style_left_out <- function(
       other(ch$eastasia.family, d$eastasia.family) |
       other(ch$cs.family, d$cs.family))) {
       asked <- c(asked, "script fonts")
+    }
+  }
+  if ("high ANSI font" %in% lost) {
+    ch <- chunk_data
+    d <- get_flextable_defaults()
+    hansi <- ch$hansi.family
+    if (any(!is.na(hansi) & !is.na(ch$font.family) & hansi != ch$font.family &
+      !hansi %in% d$hansi.family)) {
+      asked <- c(asked, "high ANSI font")
     }
   }
   p <- information_data_paragraph(x)
