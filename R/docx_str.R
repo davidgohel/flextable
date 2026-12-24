@@ -431,7 +431,11 @@ wml_rows <- function(
     "</w:tr>"
   )
   if (isTRUE(page_break_before) && length(rows)) {
-    rows[1] <- sub("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", rows[1], fixed = TRUE)
+    rows[1] <- sub(
+      "(<w:pPr>(<w:pStyle[^>]*/>)?(<w:keepNext/>)?)",
+      "\\1<w:pageBreakBefore/>",
+      rows[1]
+    )
   }
 
   paste0(rows, collapse = "")

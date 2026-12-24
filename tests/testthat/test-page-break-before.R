@@ -22,7 +22,7 @@ test_that("page_break_before is written once, on the first paragraph of the tabl
   wml <- flextable:::gen_raw_wml(ft)
   expect_identical(count("<w:pageBreakBefore/>", wml), 1L)
   first_par <- regmatches(wml, regexpr("<w:p>.*?</w:p>", wml, perl = TRUE))
-  expect_match(first_par, "<w:pPr><w:pageBreakBefore/>", fixed = TRUE)
+  expect_match(first_par, "<w:pPr><w:pStyle [^>]*/><w:pageBreakBefore/>")
   rtf <- flextable:::to_rtf.flextable(ft)
   expect_identical(count("\\pagebb", rtf), 1L)
   # the hidden paragraph before the table

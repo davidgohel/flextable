@@ -202,3 +202,9 @@ test_that("a lite object sets only what it is given", {
   expect_equal(ch$color[1], "#0000FF")
   expect_true(ch$italic[1])
 })
+
+test_that("a page break before a table follows the style of its paragraph", {
+  ft <- flextable(data.frame(a = "x"))
+  x <- flextable:::gen_raw_wml(ft, page_break_before = TRUE)
+  expect_match(x, "<w:pPr><w:pStyle [^>]*/><w:pageBreakBefore/>")
+})

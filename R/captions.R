@@ -89,9 +89,9 @@ caption_default_docx_openxml <- function(
     p_pr <- paste0(
       "<w:pPr>",
       sprintf("<w:pStyle w:val=\"%s\"/>", cap_style_id),
-      sprintf("<w:jc w:val=\"%s\"/>", x$properties$align),
       if (keep_with_next) "<w:keepNext/>",
       if (page_break_before) "<w:pageBreakBefore/>",
+      sprintf("<w:jc w:val=\"%s\"/>", x$properties$align),
       "</w:pPr>"
     )
   }
