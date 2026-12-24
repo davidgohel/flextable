@@ -62,6 +62,8 @@
 
 ### Fixes
 
+- Word: a caption and a page break before a table are written in the
+  order of the schema.
 - [`style()`](https://davidgohel.github.io/flextable/dev/reference/style.md)
   with `pr_t = fp_text_lite(...)` no longer erases the properties it is
   not given, such as a bold or a colour set before.
