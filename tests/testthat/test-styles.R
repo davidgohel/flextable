@@ -188,3 +188,17 @@ test_that("align() will error if invalid align and part arguments are supplied",
   # Invalid "align" argument mixed in with valid arguments throws warning
   expect_error(align(ft, align = c("top", "left")), "Invalid `align` argument")
 })
+
+test_that("a lite object sets only what it is given", {
+  ft <- flextable(data.frame(a = "x"))
+  ft <- bold(ft, part = "body")
+  ft <- color(ft, color = "#0000FF", part = "body")
+  ft <- bg(ft, bg = "#EEEEEE", part = "body")
+  ft <- valign(ft, valign = "top", part = "body")
+  ft <- style(ft, part = "body", pr_t = officer::fp_text_lite(italic = TRUE))
+  ch <- information_data_chunk(ft)
+  ch <- ch[ch$.part == "body", ]
+  expect_true(ch$bold[1])
+  expect_equal(ch$color[1], "#0000FF")
+  expect_true(ch$italic[1])
+})

@@ -37,6 +37,8 @@
 
 ## Fixes
 
+- `style()` with `pr_t = fp_text_lite(...)` no longer erases the properties
+  it is not given, such as a bold or a colour set before.
 - `save_as_image()` and `gen_grob()` no longer stop on a Word field, and
   draw struck-through text.
 - `save_as_docx()` no longer starts the document with an empty paragraph,

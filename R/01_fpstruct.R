@@ -119,7 +119,9 @@ set_text_struct_values <- function(x, i, j, property, value) {
 
   if (inherits(value, "fp_text")) {
     for (property in intersect(names(value), names(x))) {
-      x[[property]]$data[i, j] <- value[[property]]
+      if (!is.null(value[[property]]) && !is.na(value[[property]])) {
+        x[[property]]$data[i, j] <- value[[property]]
+      }
     }
   } else if (property %in% names(x)) {
     x[[property]]$data[i, j] <- value

@@ -114,7 +114,9 @@ style <- function(
   if (!is.null(pr_c)) {
     pr_c <- cast_borders(pr_c)
     for (property in intersect(names(pr_c), names(x[[part]]$styles$cells))) {
-      x[[part]]$styles$cells[[property]]$data[i, j] <- pr_c[[property]]
+      if (!is.null(pr_c[[property]]) && !is.na(pr_c[[property]])) {
+        x[[part]]$styles$cells[[property]]$data[i, j] <- pr_c[[property]]
+      }
     }
   }
 
