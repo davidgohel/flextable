@@ -62,6 +62,14 @@
 
 ### Fixes
 
+- [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
+  writes the caption set by
+  [`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md),
+  formatted, as a Typst figure caption, numbered with `autonum`.
+- Under Quarto, a caption set with
+  [`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md)
+  is not written, since Quarto writes the one of `tbl-cap`: a warning
+  now says so, once per document.
 - [`to_html()`](https://davidgohel.github.io/officer/reference/to_html.html)
   writes the caption set by
   [`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md),

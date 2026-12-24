@@ -130,15 +130,21 @@ incorrect:
   'flextable', the ability to format the caption content is lost (this
   limitation does not apply to PDF documents).
 
-- HTML and PDF documents created with Quarto handle captions and
-  cross-references differently. Quarto replaces captions with 'tbl-cap'
-  and 'label' values.
+- In documents created with Quarto (HTML, PDF, Typst and Word), Quarto
+  writes the caption itself from the chunk options `tbl-cap` and
+  `label`. A caption set with `set_caption()` is not written, and a
+  warning says so, once per document. `tbl-cap` accepts Markdown (bold,
+  italic, code).
 
-- Word documents created with Quarto present another specific case.
-  Currently, Quarto does not inject captions using the 'tbl-cap' and
-  label values. However, this is a temporary situation that is expected
-  to change in the future. The 'flextable' package will adapt
-  accordingly as Quarto evolves.
+- With
+  [`save_as_html()`](https://davidgohel.github.io/flextable/dev/reference/save_as_html.md),
+  [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md),
+  [`save_as_rtf()`](https://davidgohel.github.io/flextable/dev/reference/save_as_rtf.md),
+  [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md),
+  [`to_html()`](https://davidgohel.github.io/officer/reference/to_html.html),
+  [`htmltools_value()`](https://davidgohel.github.io/flextable/dev/reference/htmltools_value.md)
+  and the 'officer' functions, the caption keeps the formatting of its
+  chunks.
 
 - When using the
   [`body_add_flextable()`](https://davidgohel.github.io/flextable/dev/reference/body_add_flextable.md)

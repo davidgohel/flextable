@@ -43,7 +43,7 @@ associated with any formatting."><meta property="og:image" content="https://davi
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.058</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.059</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -176,13 +176,13 @@ captions are expected. 'bookdown' handles this functionality, but due to
 technical reasons, the caption should not be defined within an HTML or XML block.
 Therefore, when using 'flextable', the ability to format the caption content is
 lost (this limitation does not apply to PDF documents).</p></li>
-<li><p>HTML and PDF documents created with Quarto handle captions and
-cross-references differently. Quarto replaces captions with 'tbl-cap' and 'label'
-values.</p></li>
-<li><p>Word documents created with Quarto present another specific case.
-Currently, Quarto does not inject captions using the 'tbl-cap' and label values.
-However, this is a temporary situation that is expected to change in the future.
-The 'flextable' package will adapt accordingly as Quarto evolves.</p></li>
+<li><p>In documents created with Quarto (HTML, PDF, Typst and Word), Quarto writes
+the caption itself from the chunk options <code>tbl-cap</code> and <code>label</code>. A caption set
+with <code>set_caption()</code> is not written, and a warning says so, once per document.
+<code>tbl-cap</code> accepts Markdown (bold, italic, code).</p></li>
+<li><p>With <code><a href="save_as_html.html">save_as_html()</a></code>, <code><a href="save_as_docx.html">save_as_docx()</a></code>, <code><a href="save_as_rtf.html">save_as_rtf()</a></code>, <code><a href="save_as_typst.html">save_as_typst()</a></code>,
+<code><a href="https://davidgohel.github.io/officer/reference/to_html.html" class="external-link">to_html()</a></code>, <code><a href="htmltools_value.html">htmltools_value()</a></code> and the 'officer' functions, the caption keeps
+the formatting of its chunks.</p></li>
 <li><p>When using the <code><a href="body_add_flextable.html">body_add_flextable()</a></code> function, all the options
 specified with <code>set_caption()</code> will be enabled.</p></li>
 </ul><p>Using <code><a href="body_add_flextable.html">body_add_flextable()</a></code> enable all options specified with <code>set_caption()</code>.</p>

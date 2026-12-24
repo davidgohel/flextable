@@ -15,7 +15,7 @@ fetched from the Typst package registry on first compilation."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.058</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.059</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,10 +87,11 @@ default produces a tightly cropped page fitting the table(s).</p></dd>
     <h2 id="caption">caption<a class="anchor" aria-label="anchor" href="#caption"></a></h2>
 
 
-<p>Captions set with <code><a href="set_caption.html">set_caption()</a></code> and the names of the flextables are not
-written: the file only contains the tables. In a Quarto document rendered
-to Typst, the caption is the one of the chunk (<code>tbl-cap</code>), managed by
-Quarto.</p>
+<p>The caption set with <code><a href="set_caption.html">set_caption()</a></code> is written as a Typst figure caption,
+above the table, with the formatting of its chunks; with an <code>autonum</code>, Typst
+numbers it and its bookmark becomes a label (<code>@bookmark</code>). The names of the
+flextables are not written. In a Quarto document rendered to Typst, the
+caption is the one of the chunk (<code>tbl-cap</code>), managed by Quarto.</p>
     </div>
 
     <div class="section level2">
