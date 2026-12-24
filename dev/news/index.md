@@ -62,6 +62,9 @@
 
 ### Fixes
 
+- [`style()`](https://davidgohel.github.io/flextable/dev/reference/style.md)
+  with `pr_t = fp_text_lite(...)` no longer erases the properties it is
+  not given, such as a bold or a colour set before.
 - [`save_as_image()`](https://davidgohel.github.io/flextable/dev/reference/save_as_image.md)
   and
   [`gen_grob()`](https://davidgohel.github.io/flextable/dev/reference/gen_grob.md)
