@@ -1391,6 +1391,27 @@ warn_quarto_caption <- function(x) {
   )
 }
 
+warn_quarto_reference <- function() {
+  document <- knitr::current_input(dir = TRUE)
+  if (is.null(document)) {
+    document <- ""
+  }
+  if (identical(flextable_global$quarto_reference_warned, document)) {
+    return(invisible())
+  }
+  flextable_global$quarto_reference_warned <- document
+  rlang::warn(
+    c(
+      paste0(
+        "A `REF` field in a cell points at a bookmark Quarto does not set: ",
+        "Word will show an error."
+      ),
+      "i" = "Use `as_qmd(\"@tbl-...\")` instead, which Quarto resolves in every format."
+    ),
+    class = "flextable_quarto_reference"
+  )
+}
+
 is_in_quarto <- function() {
   if (getRversion() >= numeric_version("4.4.0")) {
     isTRUE(knitr::opts_knit$get("quarto.version") > 0)

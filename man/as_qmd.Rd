@@ -10,7 +10,8 @@ as_qmd(x, display = x)
 \item{x}{character vector of Quarto markdown content.}
 
 \item{display}{character vector of display text used
-as fallback when the Lua filter is not active.
+as fallback when the Lua filter is not active, i.e. in every
+output made outside Quarto (\code{save_as_docx()}, 'rmarkdown', ...).
 Defaults to \code{x}.}
 }
 \description{
@@ -67,6 +68,16 @@ labelled flextables:
 \item Math: \verb{$\\\\alpha + \\\\beta$}
 \item Shortcodes and other Quarto markdown constructs
 }
+}
+
+\section{Cross-references}{
+
+
+In a Quarto document, refer to a table from a cell with
+\code{as_qmd("@tbl-xxx")}: Quarto resolves it in HTML, PDF, Typst and Word.
+A Word \code{REF} field (\code{\link[=as_word_field]{as_word_field()}}) is for Word documents made with
+'officer'; under Quarto, it points at a bookmark Quarto does not set, and
+a warning says so.
 }
 
 \section{Limitations}{

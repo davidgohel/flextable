@@ -482,7 +482,9 @@ as_bracket <- function(..., sep = ", ", p = "(", s = ")") {
 #' `rmarkdown::word_document()`, the resulting file must be repaired
 #' with [repair_docx()].
 #' @inheritParams as_chunk
-#' @param url url to be used
+#' @param url url to be used, or `"#name"` to link to the bookmark `name` of
+#' the document. A slide has no bookmark: in PowerPoint the text is written
+#' without its link, with a warning.
 #' @seealso [compose()]
 #' @examples
 #' dat <- data.frame(
@@ -836,6 +838,14 @@ to_wml_word_field <- function(x, pr_txt) {
 #' - Math: `$\\alpha + \\beta$`
 #' - Shortcodes and other Quarto markdown constructs
 #'
+#' @section Cross-references:
+#'
+#' In a Quarto document, refer to a table from a cell with
+#' `as_qmd("@tbl-xxx")`: Quarto resolves it in HTML, PDF, Typst and Word.
+#' A Word `REF` field ([as_word_field()]) is for Word documents made with
+#' 'officer'; under Quarto, it points at a bookmark Quarto does not set, and
+#' a warning says so.
+#'
 #' @section Limitations:
 #'
 #' Each table cell in a flextable contains a single paragraph
@@ -847,7 +857,8 @@ to_wml_word_field <- function(x, pr_txt) {
 #'
 #' @param x character vector of Quarto markdown content.
 #' @param display character vector of display text used
-#' as fallback when the Lua filter is not active.
+#' as fallback when the Lua filter is not active, i.e. in every
+#' output made outside Quarto (`save_as_docx()`, 'rmarkdown', ...).
 #' Defaults to `x`.
 #' @family chunk elements for paragraph
 #' @seealso [use_flextable_qmd()] to install the Lua filter extension,

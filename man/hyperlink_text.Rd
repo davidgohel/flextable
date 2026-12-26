@@ -15,7 +15,9 @@ If not specified, it will be the default value corresponding to the cell.}
 
 \item{formatter}{a function that will format x as a character vector.}
 
-\item{url}{url to be used}
+\item{url}{url to be used, or \code{"#name"} to link to the bookmark \code{name} of
+the document. A slide has no bookmark: in PowerPoint the text is written
+without its link, with a warning.}
 
 \item{...}{additional arguments for \code{formatter} function.}
 }

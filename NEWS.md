@@ -37,6 +37,13 @@
 
 ## Fixes
 
+- `hyperlink_text(url = "#name")` links to the bookmark `name` in Word,
+  where the link led nowhere. In PowerPoint, which has no bookmark, the text
+  is written without its link, with a warning.
+- Word: outside Quarto, `as_qmd()` shows its `display` text, as in HTML; the
+  cell was empty.
+- Under Quarto, a `REF` field in a cell warns that Word will show an error and
+  points to `as_qmd("@tbl-...")`.
 - `save_as_typst()` writes the caption set by `set_caption()`, formatted, as
   a Typst figure caption, numbered with `autonum`.
 - Under Quarto, a caption set with `set_caption()` is not written, since Quarto

@@ -34,7 +34,9 @@ test_that("as_qmd uses display as fallback text", {
 })
 
 # -- DOCX markers (<!--TBLQMD:base64-->) ------------------------------------
-test_that("DOCX output contains TBLQMD markers", {
+test_that("DOCX output contains TBLQMD markers under Quarto", {
+  flextable:::fake_quarto()
+  withr::defer(knitr::opts_knit$set("quarto.version" = NULL))
   docx_file <- tempfile(fileext = ".docx")
   save_as_docx(ft_qmd, path = docx_file)
   doc <- read_docx(docx_file)
@@ -68,6 +70,30 @@ test_that("DOCX output contains TBLQMD markers", {
     encoded <- sub("<!--TBLQMD:(.+)-->", "\\1", markers[i])
     expect_equal(officer::from_base64(encoded), dat$content[i])
   }
+})
+
+test_that("DOCX output shows the display text outside Quarto", {
+  ft <- compose(
+    flextable(data.frame(a = "x")),
+    j = 1,
+    value = as_paragraph("VOIR ", as_qmd("@tbl-cible", display = "REPLI"), " FIN")
+  )
+  doc_str <- flextable:::gen_raw_wml(ft)
+  expect_match(doc_str, "<w:t xml:space=\"preserve\">REPLI</w:t></w:r>", fixed = TRUE)
+  expect_no_match(doc_str, "TBLQMD", fixed = TRUE)
+})
+
+test_that("a REF field under Quarto warns, once per document", {
+  flextable:::fake_quarto()
+  withr::defer(knitr::opts_knit$set("quarto.version" = NULL))
+  assign("quarto_reference_warned", NULL, envir = flextable:::flextable_global)
+  ft <- compose(
+    flextable(data.frame(a = "x")),
+    j = 1,
+    value = as_paragraph("voir ", as_word_field("REF cible \\h"))
+  )
+  expect_warning(flextable:::gen_raw_wml(ft), "as_qmd", class = "flextable_quarto_reference")
+  expect_no_warning(flextable:::gen_raw_wml(ft))
 })
 
 # -- HTML markers (<span data-qmd-base64="...">) ----------------------------
@@ -126,6 +152,8 @@ test_that("use_flextable_qmd copies extension files", {
 
 # -- mixed content: as_qmd alongside regular chunks -------------------------
 test_that("as_qmd works alongside other chunk types in DOCX", {
+  flextable:::fake_quarto()
+  withr::defer(knitr::opts_knit$set("quarto.version" = NULL))
   mixed <- data.frame(
     a = c("row1", "row2"),
     b = c("plain text", "also plain"),
@@ -160,6 +188,8 @@ test_that("as_qmd works alongside other chunk types in DOCX", {
 })
 
 test_that("an as_qmd() image keeps the text around it in its cell (DOCX)", {
+  flextable:::fake_quarto()
+  withr::defer(knitr::opts_knit$set("quarto.version" = NULL))
   # the filter replaced the whole paragraph holding a marker with an image
   # by the marker alone: the text before and after it was lost
   quarto <- Sys.which("quarto")

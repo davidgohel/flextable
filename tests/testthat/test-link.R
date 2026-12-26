@@ -46,3 +46,28 @@ test_that("URL are preserved in html", {
   urls <- xml_attr(xml_find_all(doc, "//a"), "href")
   expect_equal(urls, sprintf(url_base, data$code), ignore_attr = TRUE)
 })
+
+ft_anchor <- mk_par(
+  x = flextable(data.frame(a = "back")),
+  j = ~a,
+  value = as_paragraph(hyperlink_text(a, url = "#target"))
+)
+
+test_that("a link to a bookmark names it in docx", {
+  outfile <- tempfile(fileext = ".docx")
+  save_as_docx(ft_anchor, path = outfile)
+  doc <- read_docx(path = outfile)
+  node <- xml_find_first(docx_body_xml(doc), "//w:hyperlink")
+  expect_equal(xml_attr(node, "anchor"), "target")
+  expect_true(is.na(xml_attr(node, "id")))
+  expect_false("#target" %in% doc$doc_obj$rel_df()$target)
+})
+
+test_that("a slide keeps the text of a link to a bookmark, and warns", {
+  expect_warning(
+    pml <- flextable:::runs_as_pml(ft_anchor),
+    "link to a bookmark"
+  )
+  expect_false(any(grepl("hlinkClick", pml$par_nodes_str)))
+  expect_true(any(grepl("<a:t>back</a:t>", pml$par_nodes_str, fixed = TRUE)))
+})

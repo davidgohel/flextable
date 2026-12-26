@@ -623,18 +623,33 @@ runs_as_wml <- function(x, txt_data = information_data_chunk(x)) {
       paste0("<w:t xml:space=\"preserve\">", htmlEscape(.SD$txt), "</w:t>")
     )
   ]
-  txt_data[
-    runs_types_lst$is_qmd,
-    c("run_openxml") := list(
-      sprintf("<!--TBLQMD:%s-->", officer::as_base64(.SD$qmd_data))
-    )
-  ]
+  in_quarto <- is_in_quarto()
+  if (in_quarto) {
+    txt_data[
+      runs_types_lst$is_qmd,
+      c("run_openxml") := list(
+        sprintf("<!--TBLQMD:%s-->", officer::as_base64(.SD$qmd_data))
+      )
+    ]
+  } else {
+    # no filter outside Quarto: the display text, as in HTML
+    txt_data[
+      runs_types_lst$is_qmd,
+      c("run_openxml") := list(
+        paste0("<w:t xml:space=\"preserve\">", htmlEscape(.SD$txt), "</w:t>")
+      )
+    ]
+  }
+  if (in_quarto && any(grepl("^\\s*REF\\b", txt_data$word_field_data[runs_types_lst$is_word_field]))) {
+    warn_quarto_reference()
+  }
   txt_data[runs_types_lst$is_soft_return, c("run_openxml") := list("<w:br/>")]
   txt_data[runs_types_lst$is_tab, c("run_openxml") := list("<w:tab/>")]
   txt_data[
     runs_types_lst$is_text |
       runs_types_lst$is_tab |
-      runs_types_lst$is_soft_return,
+      runs_types_lst$is_soft_return |
+      (runs_types_lst$is_qmd & !in_quarto),
     c("run_openxml") := list(
       paste0(sprintf("<w:r %s>", base_ns), .SD$rpr, .SD$run_openxml, "</w:r>")
     )
@@ -649,9 +664,11 @@ runs_as_wml <- function(x, txt_data = information_data_chunk(x)) {
   txt_data[
     runs_types_lst$is_hlink,
     c("run_openxml") := list(paste0(
-      "<w:hyperlink r:id=\"",
-      officer_url_encode(.SD$url),
-      "\">",
+      ifelse(
+        startsWith(.SD$url, "#"),
+        paste0("<w:hyperlink w:anchor=\"", htmlEscape(substring(.SD$url, 2)), "\">"),
+        paste0("<w:hyperlink r:id=\"", officer_url_encode(.SD$url), "\">")
+      ),
       .SD$run_openxml,
       "</w:hyperlink>"
     ))
@@ -732,7 +749,10 @@ runs_as_pml <- function(
   txt_data <- merge(txt_data, style_dat, by = "classname")
 
   runs_types_lst <- runs_types(txt_data)
-  warn_left_out_runs(runs_types_lst, "PowerPoint", c("field", "image"))
+  # a slide has no bookmark: the text of a link to one is kept, the link dropped
+  runs_types_lst$is_anchor <- runs_types_lst$is_hlink & startsWith(txt_data$url, "#")
+  runs_types_lst$is_hlink <- runs_types_lst$is_hlink & !runs_types_lst$is_anchor
+  warn_left_out_runs(runs_types_lst, "PowerPoint", c("field", "image", "link to a bookmark"))
 
   txt_data[,
     c("text_nodes_str") := list(paste0("<a:t>", htmlEscape(.SD$txt), "</a:t>"))

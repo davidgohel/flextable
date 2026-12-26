@@ -351,7 +351,8 @@ warn_caption_left_out <- function(x, where = c("slide", "workbook")) {
 warn_left_out_runs <- function(types, where, kinds) {
   counts <- c(
     field = sum(types$is_word_field %in% TRUE),
-    image = sum(types$is_raster %in% TRUE)
+    image = sum(types$is_raster %in% TRUE),
+    "link to a bookmark" = sum(types$is_anchor %in% TRUE)
   )[kinds]
   counts <- counts[counts > 0]
   if (!length(counts)) {
