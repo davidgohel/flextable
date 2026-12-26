@@ -33,7 +33,9 @@ as_qmd(x, display = x)
 - display:
 
   character vector of display text used as fallback when the Lua filter
-  is not active. Defaults to `x`.
+  is not active, i.e. in every output made outside Quarto
+  ([`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md),
+  'rmarkdown', ...). Defaults to `x`.
 
 ## Setup
 
@@ -68,6 +70,15 @@ table that Quarto adds around labelled flextables:
 - Math: `$\\alpha + \\beta$`
 
 - Shortcodes and other Quarto markdown constructs
+
+## Cross-references
+
+In a Quarto document, refer to a table from a cell with
+`as_qmd("@tbl-xxx")`: Quarto resolves it in HTML, PDF, Typst and Word. A
+Word `REF` field
+([`as_word_field()`](https://davidgohel.github.io/flextable/dev/reference/as_word_field.md))
+is for Word documents made with 'officer'; under Quarto, it points at a
+bookmark Quarto does not set, and a warning says so.
 
 ## Limitations
 

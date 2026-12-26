@@ -62,6 +62,14 @@
 
 ### Fixes
 
+- `hyperlink_text(url = "#name")` links to the bookmark `name` in Word,
+  where the link led nowhere. In PowerPoint, which has no bookmark, the
+  text is written without its link, with a warning.
+- Word: outside Quarto,
+  [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md)
+  shows its `display` text, as in HTML; the cell was empty.
+- Under Quarto, a `REF` field in a cell warns that Word will show an
+  error and points to `as_qmd("@tbl-...")`.
 - [`save_as_typst()`](https://davidgohel.github.io/flextable/dev/reference/save_as_typst.md)
   writes the caption set by
   [`set_caption()`](https://davidgohel.github.io/flextable/dev/reference/set_caption.md),

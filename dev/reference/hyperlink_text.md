@@ -39,7 +39,9 @@ hyperlink_text(x, props = NULL, formatter = format_fun, url, ...)
 
 - url:
 
-  url to be used
+  url to be used, or `"#name"` to link to the bookmark `name` of the
+  document. A slide has no bookmark: in PowerPoint the text is written
+  without its link, with a warning.
 
 - ...:
 
