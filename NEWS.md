@@ -37,6 +37,7 @@
 
 ## Fixes
 
+- `rotate(part = "all")` applies `align`, which it left out.
 - `hyperlink_text(url = "#name")` links to the bookmark `name` in Word,
   where the link led nowhere. In PowerPoint, which has no bookmark, the text
   is written without its link, with a warning.

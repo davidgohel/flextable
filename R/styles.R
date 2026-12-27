@@ -1389,7 +1389,7 @@ rotate <- function(
 
   if (part == "all") {
     for (p in c("header", "body", "footer")) {
-      x <- rotate(x = x, i = i, j = j, rotation = rotation, part = p)
+      x <- rotate(x = x, i = i, j = j, rotation = rotation, align = align, part = p)
     }
     return(x)
   }

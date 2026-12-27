@@ -70,3 +70,10 @@ test_that("pptx rotations", {
   expect_equal(text_direction_val, rep("vert", 9))
   expect_equal(align_val, rep(align, each = 3))
 })
+
+test_that("rotate(part = 'all') applies align to every part", {
+  ft <- rotate(flextable(data.frame(a = 1)), rotation = "btlr", align = "bottom", part = "all")
+  cells <- information_data_cell(ft)
+  expect_true(all(cells$vertical.align == "bottom"))
+  expect_true(all(cells$text.direction == "btlr"))
+})
