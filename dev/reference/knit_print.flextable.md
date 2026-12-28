@@ -158,7 +158,11 @@ The following properties are not supported in PDF output: `padding.top`,
 converted to left-aligned.
 
 To use system fonts, set `latex_engine: xelatex` in the YAML header (the
-default `pdflatex` engine does not support them).
+default `pdflatex` engine does not support them). 'xelatex' and
+'lualatex' (the default of Quarto) look for a font by its exact name
+among the fonts installed where the document is compiled: install the
+fonts of the table on that machine, or name a font that is installed
+there.
 
 See
 [`add_latex_dep()`](https://davidgohel.github.io/flextable/dev/reference/add_latex_dep.md)
