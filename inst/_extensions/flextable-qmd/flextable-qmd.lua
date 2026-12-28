@@ -252,7 +252,7 @@ local function build_xref_map(doc)
   -- Source 1 : parcourt les Links resolus dans le corps du document
   -- (Quarto transforme @fig-xxx -> Link("Figure 1", "#fig-xxx") dans le texte)
   for _, block in ipairs(doc.blocks) do
-    pandoc.walk_block(block, {
+    block:walk({
       Link = function(el)
         local t = el.target
         if t:sub(1, 1) == "#" then
@@ -307,7 +307,7 @@ end
 local function resolve_cites(blocks)
   local new_blocks = {}
   for _, block in ipairs(blocks) do
-    local resolved = pandoc.walk_block(block, {
+    local resolved = block:walk({
       Cite = function(el)
         local id = el.citations[1].id
         if xref[id] then

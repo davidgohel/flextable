@@ -53,8 +53,8 @@ list_latex_dep <- function(float = FALSE, wrapfig = FALSE) {
   x$hhline <- latex_dependency(
     name = "hhline",
     extra_lines = c(
-      "\\newlength\\Oldarrayrulewidth",
-      "\\newlength\\Oldtabcolsep"
+      "\\ifdefined\\Oldarrayrulewidth\\else\\newlength\\Oldarrayrulewidth\\fi",
+      "\\ifdefined\\Oldtabcolsep\\else\\newlength\\Oldtabcolsep\\fi"
     )
   )
   x$longtable <- latex_dependency("longtable")

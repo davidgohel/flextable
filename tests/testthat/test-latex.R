@@ -504,3 +504,13 @@ test_that("latex images are written in the output directory, not in root.dir", {
   expect_true(file.exists(file.path(out_dir, path)))
   expect_false(file.exists(file.path(root_dir, path)))
 })
+
+test_that("the LaTeX lengths are defined only once", {
+  # a Quarto book can hold a flextables table too, which defines them
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = NULL))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  deps <- flextable:::list_latex_dep()
+  lines <- unlist(lapply(deps, function(d) d$extra_lines))
+  expect_true(any(grepl("\\ifdefined\\Oldarrayrulewidth\\else", lines, fixed = TRUE)))
+  expect_false(any(grepl("^\\\\newlength", lines)))
+})
