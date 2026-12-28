@@ -37,6 +37,8 @@
 
 ## Fixes
 
+- PDF under Quarto 2: a document that sets no PDF engine no longer stops
+  the render; the engine is then Quarto's default, `lualatex`.
 - `rotate(part = "all")` applies `align`, which it left out.
 - `hyperlink_text(url = "#name")` links to the bookmark `name` in Word,
   where the link led nowhere. In PowerPoint, which has no bookmark, the text

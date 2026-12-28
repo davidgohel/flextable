@@ -268,13 +268,25 @@ test_that("get_pdf_engine returns pdflatex for Quarto with nested pdf-engine", {
   knitr::opts_knit$set("quarto.version" = NULL)
 })
 
-test_that("get_pdf_engine defaults to xelatex for Quarto with no engine", {
+test_that("get_pdf_engine defaults to lualatex for Quarto with no engine", {
   flextable:::fake_quarto()
   local_rmarkdown_metadata(list())
   knitr::opts_knit$set("rmarkdown.pandoc.args" = NULL)
 
   engine <- flextable:::get_pdf_engine()
-  expect_equal(engine, "xelatex")
+  expect_equal(engine, "lualatex")
+
+  knitr::opts_knit$set("quarto.version" = NULL)
+})
+
+test_that("get_pdf_engine accepts a format given as a string", {
+  # Quarto 2 gives `format: "pdf"` and no engine when none is set
+  flextable:::fake_quarto()
+  local_rmarkdown_metadata(list(format = "pdf"))
+  knitr::opts_knit$set("rmarkdown.pandoc.args" = NULL)
+
+  engine <- flextable:::get_pdf_engine()
+  expect_equal(engine, "lualatex")
 
   knitr::opts_knit$set("quarto.version" = NULL)
 })

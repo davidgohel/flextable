@@ -770,10 +770,14 @@ get_pdf_engine <- function() {
       engine <- rmarkdown::metadata$`pdf-engine`
     }
     if (is.null(engine) || engine == "") {
-      engine <- rmarkdown::metadata$format$pdf$`pdf-engine`
+      fmt <- rmarkdown::metadata$format
+      if (is.list(fmt) && is.list(fmt$pdf)) {
+        engine <- fmt$pdf$`pdf-engine`
+      }
     }
     if (is.null(engine) || engine == "") {
-      engine <- "xelatex"
+      # the default engine of Quarto
+      engine <- "lualatex"
     }
   } else {
     engine <- "pdflatex"
