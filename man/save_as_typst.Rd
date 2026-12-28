@@ -40,6 +40,16 @@ flextables are not written. In a Quarto document rendered to Typst, the
 caption is the one of the chunk (\code{tbl-cap}), managed by Quarto.
 }
 
+\section{fonts}{
+
+Typst looks for a font by its exact name among the fonts installed where
+the file is compiled, and ignores the substitutions of the system: with
+'Arial' missing, 'Liberation Sans' is not used in its place, the text falls
+back to Typst's default font. Install the fonts of the table on the
+machine that compiles it, give their folder to Typst (\code{--font-path}, or
+\code{font-paths} in Quarto), or name a font that is installed there.
+}
+
 \examples{
 ft <- flextable(head(iris))
 tf <- tempfile(fileext = ".typ")

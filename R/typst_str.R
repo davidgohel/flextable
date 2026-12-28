@@ -690,6 +690,13 @@ typst_b64_decoder <- function() {
 #' numbers it and its bookmark becomes a label (`@bookmark`). The names of the
 #' flextables are not written. In a Quarto document rendered to Typst, the
 #' caption is the one of the chunk (`tbl-cap`), managed by Quarto.
+#' @section fonts:
+#' Typst looks for a font by its exact name among the fonts installed where
+#' the file is compiled, and ignores the substitutions of the system: with
+#' 'Arial' missing, 'Liberation Sans' is not used in its place, the text falls
+#' back to Typst's default font. Install the fonts of the table on the
+#' machine that compiles it, give their folder to Typst (`--font-path`, or
+#' `font-paths` in Quarto), or name a font that is installed there.
 #' @param ... flextable objects, possibly named.
 #' @param values a list of flextable objects. If provided, `...` is ignored.
 #' @param path Typst file to be created.
