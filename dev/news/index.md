@@ -62,6 +62,11 @@
 
 ### Fixes
 
+- PDF: a Quarto book with an R chapter and a Python chapter (flextables)
+  compiles, where both defined the same LaTeX lengths.
+- [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md):
+  the Quarto filter runs under Quarto 2 too in HTML and Word; its
+  cross-references are not yet resolved there.
 - PDF under Quarto 2: a document that sets no PDF engine no longer stops
   the render; the engine is then Quarto’s default, `lualatex`.
 - `rotate(part = "all")` applies `align`, which it left out.
