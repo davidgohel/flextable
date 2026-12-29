@@ -62,6 +62,9 @@
 
 ### Fixes
 
+- [`save_as_html()`](https://davidgohel.github.io/flextable/dev/reference/save_as_html.md)
+  runs `post_process_all` and `post_process_html` once each; it ran them
+  twice, so a footer line they added appeared twice.
 - Word: a field
   ([`as_word_field()`](https://davidgohel.github.io/flextable/dev/reference/as_word_field.md))
   no longer writes `w:dirty` on its `w:instrText`, where the schema does
