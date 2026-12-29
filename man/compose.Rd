@@ -43,7 +43,7 @@ there is an unwanted \strong{conflict with package 'purrr'}.
 If you only need to add some content at the end
 or the beginning of paragraphs and keep existing
 content as it is, functions \code{\link[=append_chunks]{append_chunks()}} and
-\code{\link[=prepend_chunks]{prepend_chunks()}} should be prefered.
+\code{\link[=prepend_chunks]{prepend_chunks()}} should be preferred.
 }
 \examples{
 ft_1 <- flextable(head(cars, n = 5), col_keys = c("speed", "dist", "comment"))

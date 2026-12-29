@@ -128,7 +128,7 @@ flextable_global$defaults <- default_flextable_settings
 #' @param theme_fun a single character value (the name of the theme function
 #' to be applied) or a theme function (input is a flextable, output is a flextable).
 #' @param post_process_all Post-processing function
-#' that will allow you to customize the the table. It will be executed before
+#' that will allow you to customize the table. It will be executed before
 #' call to post_process_pdf(), post_process_docx(),
 #' post_process_html(), post_process_pptx().
 #' @param post_process_pdf,post_process_docx,post_process_html,post_process_pptx Post-processing functions
