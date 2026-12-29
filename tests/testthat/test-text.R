@@ -400,9 +400,10 @@ test_that("as_word_field", {
   wml_str <- wml_str[wml_str$.part %in% "footer", ]$run_openxml[1]
   expect_match(
     wml_str,
-    "<w:instrText xml:space=\"preserve\" w:dirty=\"true\">Page</w:instrText>",
+    "<w:instrText xml:space=\"preserve\">Page</w:instrText>",
     fixed = TRUE
   )
+  expect_equal(lengths(regmatches(wml_str, gregexpr("w:dirty=\"true\"", wml_str))), 2L)
 })
 
 test_that("strike", {

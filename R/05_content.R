@@ -768,7 +768,7 @@ to_wml_word_field <- function(x, pr_txt) {
     "<w:r>",
     pr_txt,
     sprintf(
-      "<w:instrText xml:space=\"preserve\" w:dirty=\"true\">%s</w:instrText>",
+      "<w:instrText xml:space=\"preserve\">%s</w:instrText>",
       x
     ),
     "</w:r>"
