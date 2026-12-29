@@ -853,9 +853,6 @@ save_as_html <- function(
     values <- list(...)
   }
   values <- Filter(function(x) inherits(x, "flextable"), values)
-  values <- lapply(values, flextable_global$defaults$post_process_all)
-  values <- lapply(values, flextable_global$defaults$post_process_html)
-  values <- lapply(values, fix_border_issues)
   values <- lapply(values, htmltools_value)
   titles <- names(values)
   show_names <- !is.null(titles)

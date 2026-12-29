@@ -37,6 +37,8 @@
 
 ## Fixes
 
+- `save_as_html()` runs `post_process_all` and `post_process_html` once
+  each; it ran them twice, so a footer line they added appeared twice.
 - Word: a field (`as_word_field()`) no longer writes `w:dirty` on its
   `w:instrText`, where the schema does not allow it; the field is still
   worked out when the document opens.
