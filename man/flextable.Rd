@@ -92,7 +92,7 @@ Tabs are different depending on the output format:
 A \code{flextable} is made of 3 parts: header, body and footer.
 
 Most functions have an argument named \code{part} that will be used
-to specify what part of of the table should be modified.
+to specify what part of the table should be modified.
 }
 
 \section{qflextable}{
