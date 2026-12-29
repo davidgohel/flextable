@@ -14,7 +14,7 @@
 #' If you only need to add some content at the end
 #' or the beginning of paragraphs and keep existing
 #' content as it is, functions [append_chunks()] and
-#' [prepend_chunks()] should be prefered.
+#' [prepend_chunks()] should be preferred.
 #'
 #' @template params_x_i_j_part_all
 #' @param value a call to function [as_paragraph()].
