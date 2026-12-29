@@ -62,6 +62,10 @@
 
 ### Fixes
 
+- Word: a field
+  ([`as_word_field()`](https://davidgohel.github.io/flextable/dev/reference/as_word_field.md))
+  no longer writes `w:dirty` on its `w:instrText`, where the schema does
+  not allow it; the field is still worked out when the document opens.
 - PDF: a Quarto book with an R chapter and a Python chapter (flextables)
   compiles, where both defined the same LaTeX lengths.
 - [`as_qmd()`](https://davidgohel.github.io/flextable/dev/reference/as_qmd.md):
