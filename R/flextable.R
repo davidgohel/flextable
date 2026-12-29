@@ -53,7 +53,7 @@
 #' A `flextable` is made of 3 parts: header, body and footer.
 #'
 #' Most functions have an argument named `part` that will be used
-#' to specify what part of of the table should be modified.
+#' to specify what part of the table should be modified.
 #' @param data dataset
 #' @param col_keys columns names/keys to display. If some column names are not in
 #' the dataset, they will be added as blank columns by default.
