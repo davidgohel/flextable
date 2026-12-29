@@ -152,7 +152,7 @@ not supported by pdflatex, whereas with the xelatex and lualatex engines they ar
 to be applied) or a theme function (input is a flextable, output is a flextable).}
 
 \item{post_process_all}{Post-processing function
-that will allow you to customize the the table. It will be executed before
+that will allow you to customize the table. It will be executed before
 call to post_process_pdf(), post_process_docx(),
 post_process_html(), post_process_pptx().}
 
