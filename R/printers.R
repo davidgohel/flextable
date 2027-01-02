@@ -424,7 +424,7 @@ knit_to_latex <- function(x, bookdown, quarto = FALSE) {
     "\\global\\setlength{\\Oldtabcolsep}{\\tabcolsep}",
     sprintf(
       "\\setlength{\\tabcolsep}{%spt}",
-      format_double(x$properties$opts_pdf$tabcolsep, 0)
+      format_double(x$properties$opts_pdf$tabcolsep, 2)
     ),
     sprintf(
       "\\renewcommand*{\\arraystretch}{%s}",
@@ -773,7 +773,11 @@ knit_print.flextable <- function(x, ...) {
     str <- knit_to_latex(x, bookdown = is_bookdown, quarto = is_quarto)
     str <- raw_latex(
       x = str,
-      meta = unname(list_latex_dep(float = TRUE, wrapfig = TRUE))
+      meta = unname(list_latex_dep(
+        float = TRUE,
+        wrapfig = TRUE,
+        fonts_ignore = table_fonts_ignore(x)
+      ))
     )
   } else if (grepl("docx", opts_knit$get("rmarkdown.pandoc.to"))) {
     # docx

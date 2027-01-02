@@ -1280,6 +1280,17 @@ valign <- function(x, i = NULL, j = NULL, valign = "center", part = "body") {
     several.ok = FALSE
   )
 
+  allowed_valignments <- c("top", "center", "bottom")
+  if (!all(valign %in% allowed_valignments)) {
+    stop(
+      "Invalid `valign` argument(s) provided to `valign()`: \"",
+      paste(setdiff(valign, allowed_valignments), collapse = "\", \""),
+      "\".\n  `valign` should be one of: \"",
+      paste(allowed_valignments, collapse = "\", \""),
+      "\"."
+    )
+  }
+
   if (part == "all") {
     for (p in c("header", "body", "footer")) {
       x <- valign(x = x, i = i, j = j, valign = valign, part = p)

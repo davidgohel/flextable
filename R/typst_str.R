@@ -212,8 +212,6 @@ runs_as_typst <- function(
     weight <- ifelse(d$bold, ', weight: "bold"', "")
     style <- ifelse(d$italic, ', style: "italic"', "")
     size <- d$font.size
-    has_supsub <- d$vertical.align %in% c("superscript", "subscript")
-    size[has_supsub] <- size[has_supsub] * 0.6
     sizearg <- sprintf(", size: %s", typst_pt(size))
     fill <- ifelse(
       colalpha(d$color) > 0,

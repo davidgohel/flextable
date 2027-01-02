@@ -213,3 +213,15 @@ test_that("an autofit table has a grid, without widths", {
   ft <- set_table_properties(flextable(data.frame(a = 1, b = 2)), layout = "autofit")
   expect_match(gen_raw_wml(ft), "<w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>", fixed = TRUE)
 })
+
+test_that("valign() refuses an unknown value and lists the valid ones", {
+  ft <- flextable(data.frame(x = "a"))
+  expect_error(valign(ft, valign = "middle"), "\"middle\"", fixed = TRUE)
+  expect_error(
+    valign(ft, valign = "middle", part = "all"),
+    "\"top\", \"center\", \"bottom\"",
+    fixed = TRUE
+  )
+  ft2 <- valign(flextable(data.frame(x = "a", y = "b")), valign = c("top", "bottom"))
+  expect_equal(ft2$body$styles$cells$vertical.align$data[1, ], c(x = "top", y = "bottom"))
+})

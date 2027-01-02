@@ -9,12 +9,23 @@
 #'
 #' If layout is autofit, column widths will not be used;
 #' table width is used (as a percentage).
+#'
+#' Each call sets all the properties of the table: an argument, or an
+#' element of an `opts_*` list, that is not given takes its default value
+#' again, from [set_flextable_defaults()], and what an earlier call set is
+#' lost. Give all the properties of a table in one call.
+#'
+#' A wrong value stops the call, with its name and what it can be, and so
+#' does a name that is not an element of `opts_html`, `opts_word`,
+#' `opts_pdf` or `scroll`.
 #' @note
 #' PowerPoint output ignore 'autofit layout'.
 #' @template params_x
 #' @param layout 'autofit' or 'fixed' algorithm. Default to 'fixed'. An
 #' 'autofit' layout lets HTML, Word, LaTeX, Typst and RTF work out the
-#' widths of the columns from their content. A slide, a sheet of 'Excel' and
+#' widths of the columns from their content. In LaTeX, a column then
+#' takes the width of its content and its text is not wrapped: a long text
+#' can make the table wider than the page. A slide, a sheet of 'Excel' and
 #' an image have no such layout: there the columns keep the widths of the
 #' table, and a warning says so; measure them with [autofit()] or set them
 #' with [width()].
@@ -48,11 +59,9 @@
 #' @param opts_word Word options as a list. Supported elements are:
 #' - 'split':  Word option 'Allow row to break across pages' can be
 #' activated when TRUE.
-#' - 'keep_with_next': Word option 'keep rows together' is
-#' activated when TRUE. It avoids page break within tables. This
-#' is handy for small tables, i.e. less than a page height.
-#' - 'repeat_headers': Word option 'Repeat as header row' is
-#' activated and associated to header rows when TRUE.
+#' - 'repeat_headers': the header rows are repeated at the top of each
+#' page, in Word and RTF, when TRUE ('Word' option 'Repeat as header row').
+#' Default is TRUE.
 #' - 'page_break_before': the table starts a new page, in Word and RTF,
 #' when TRUE ('Word' paragraph option 'Page break before' on its first
 #' row, or on its caption when the caption is above the table).
@@ -82,13 +91,16 @@
 #'   table must fit on one page: LaTeX can not break a float, and the rows
 #'   that do not fit are lost (the log only says "Float too large for
 #'   page"). Keep 'none' for a table that can be longer than a page.
-#' - 'fonts_ignore': if TRUE, pdf-engine 'pdflatex' can be used instead of
-#' 'xelatex' or 'lualatex.' If pdflatex is used, fonts will be ignored because they are
-#' not supported by pdflatex, whereas with the xelatex and lualatex engines they are.
+#' - 'fonts_ignore': if TRUE, the fonts of the table are not written, and
+#' pdf-engine 'pdflatex' can be used instead of 'xelatex' or 'lualatex'
+#' without a warning. If pdflatex is used, fonts are ignored because they
+#' are not supported by pdflatex, whereas with the xelatex and lualatex
+#' engines they are. Default is the value of
+#' `set_flextable_defaults(fonts_ignore = )`.
 #' - 'caption_repeat': a boolean that indicates if the caption should be
 #' repeated along pages. Its default value is `TRUE`.
 #' - 'footer_repeat': a boolean that indicates if the footer should be
-#' repeated along pages. Its default value is `TRUE`.
+#' repeated along pages. Its default value is `FALSE`.
 #' - 'default_line_color': default line color, restored globally after
 #' the flextable is produced.
 #' @param word_title alternative text for Word table (used as title of the table)
@@ -136,22 +148,16 @@ set_table_properties <- function(
   word_title = NULL,
   word_description = NULL
 ) {
-  stopifnot(
-    `wrong layout value` = layout %in% c("fixed", "autofit"),
-    `width is not numeric` = is.numeric(width),
-    `width is > 1` = width <= 1
-  )
-
-  if (!is.null(word_title)) {
-    stopifnot(
-      is.character(word_title),
-      length(word_title) == 1
-    )
-    stopifnot(
-      is.character(word_description),
-      length(word_description) == 1
-    )
+  check_prop_choice(layout, "layout", c("fixed", "autofit"))
+  check_prop_number(width, "width", "a number from 0 to 1", max = 1)
+  if (!is.null(align)) {
+    check_prop_choice(align, "align", c("left", "center", "right"))
   }
+  check_prop_string(word_title, "word_title")
+  check_prop_string(word_description, "word_description")
+  check_prop_list(opts_html, "opts_html", opts_ft_html)
+  check_prop_list(opts_word, "opts_word", opts_ft_word)
+  check_prop_list(opts_pdf, "opts_pdf", opts_ft_pdf)
 
   x$properties <- list(
     layout = layout,
@@ -169,22 +175,29 @@ set_table_properties <- function(
 opts_ft_html <- function(
   extra_css = get_flextable_defaults()$extra_css,
   scroll = get_flextable_defaults()$scroll,
-  extra_class = NULL,
-  ...
+  extra_class = NULL
 ) {
-  if (
-    !is.character(extra_css) || length(extra_css) != 1 || any(is.na(extra_css))
-  ) {
-    stop(
-      sprintf("'%s' is expected to be a single %s.", "extra_css", "character"),
-      call. = FALSE
+  check_prop_string(extra_css, "extra_css", null_ok = FALSE)
+  if (!is.null(scroll)) {
+    if (!is.list(scroll)) {
+      stop_prop("scroll", "NULL or a list", scroll)
+    }
+    check_prop_list(
+      scroll,
+      "scroll",
+      allowed = c("height", "freeze_first_column", "add_css")
     )
+    if (!is.null(scroll$height) && !is.character(scroll$height)) {
+      check_prop_number(scroll$height, "scroll$height", "a number of pixels or a CSS length")
+    }
+    if (!is.null(scroll$freeze_first_column)) {
+      check_prop_flag(scroll$freeze_first_column, "scroll$freeze_first_column")
+    }
+    check_prop_string(scroll$add_css, "scroll$add_css")
   }
-  if (!is.null(scroll) && !is.list(scroll)) {
-    stop(
-      sprintf("'%s' is expected to be %s.", "scroll", "NULL or a list"),
-      call. = FALSE
-    )
+  if (!is.null(extra_class) &&
+    (!is.character(extra_class) || anyNA(extra_class))) {
+    stop_prop("extra_class", "NULL or a character vector", extra_class)
   }
 
   z <- list(extra_css = extra_css, scroll = scroll, extra_class = extra_class)
@@ -194,52 +207,25 @@ opts_ft_html <- function(
 
 opts_ft_word <- function(
   split = get_flextable_defaults()$split,
-  keep_with_next = get_flextable_defaults()$keep_with_next,
+  keep_with_next = NULL,
   repeat_headers = TRUE,
   page_break_before = FALSE
 ) {
-  if (!is.logical(split) || length(split) != 1) {
-    stop(
-      sprintf("'%s' is expected to be a single %s.", "split", "logical"),
-      call. = FALSE
+  check_prop_flag(split, "split")
+  if (!is.null(keep_with_next)) {
+    rlang::warn(
+      "`keep_with_next` in `opts_word` has no effect and is ignored.",
+      class = "flextable_ignored",
+      body = c(
+        "i" = "Use `paginate()` or `keep_with_next()` to keep rows together."
+      )
     )
   }
-  if (!is.logical(keep_with_next) || length(keep_with_next) != 1) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "keep_with_next",
-        "logical"
-      ),
-      call. = FALSE
-    )
-  }
-  if (!is.logical(repeat_headers) || length(repeat_headers) != 1) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "repeat_headers",
-        "logical"
-      ),
-      call. = FALSE
-    )
-  }
-
-  if (!is.logical(page_break_before) || length(page_break_before) != 1 ||
-    is.na(page_break_before)) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "page_break_before",
-        "logical"
-      ),
-      call. = FALSE
-    )
-  }
+  check_prop_flag(repeat_headers, "repeat_headers")
+  check_prop_flag(page_break_before, "page_break_before")
 
   z <- list(
     split = split,
-    keep_with_next = keep_with_next,
     repeat_headers = repeat_headers,
     page_break_before = page_break_before
   )
@@ -257,78 +243,18 @@ opts_ft_pdf <- function(
   footer_repeat = FALSE,
   default_line_color = "black"
 ) {
-  if (!is.logical(fonts_ignore) || length(fonts_ignore) != 1) {
-    stop(
-      sprintf("'%s' is expected to be a single %s.", "fonts_ignore", "logical"),
-      call. = FALSE
-    )
-  }
-  if (
-    !is.numeric(tabcolsep) || length(tabcolsep) != 1 || any(sign(tabcolsep) < 0)
-  ) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "tabcolsep",
-        "positive number"
-      ),
-      call. = FALSE
-    )
-  }
-  if (
-    !is.numeric(arraystretch) ||
-      length(arraystretch) != 1 ||
-      any(sign(arraystretch) < 0)
-  ) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "arraystretch",
-        "positive number"
-      ),
-      call. = FALSE
-    )
-  }
-  if (
-    !is.character(float) ||
-      length(float) != 1 ||
-      !all(
-        float %in% c("none", "float", "wrap-r", "wrap-l", "wrap-i", "wrap-o")
-      )
-  ) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "float",
-        "character (one of 'none', 'float', 'wrap-r', 'wrap-l', 'wrap-i', 'wrap-o')"
-      ),
-      call. = FALSE
-    )
-  }
-  if (
-    !is.logical(padding_vertical) ||
-      length(padding_vertical) != 1 ||
-      is.na(padding_vertical)
-  ) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "padding_vertical",
-        "logical"
-      ),
-      call. = FALSE
-    )
-  }
-  if (!is.logical(caption_repeat) || length(caption_repeat) != 1) {
-    stop(
-      sprintf(
-        "'%s' is expected to be a single %s.",
-        "caption_repeat",
-        "logical"
-      ),
-      call. = FALSE
-    )
-  }
+  check_prop_flag(fonts_ignore, "fonts_ignore")
+  check_prop_number(tabcolsep, "tabcolsep", "a number of points, 0 or more")
+  check_prop_number(arraystretch, "arraystretch", "a number, 0 or more")
+  check_prop_flag(padding_vertical, "padding_vertical")
+  check_prop_choice(
+    float,
+    "float",
+    c("none", "float", "wrap-r", "wrap-l", "wrap-i", "wrap-o")
+  )
+  check_prop_flag(caption_repeat, "caption_repeat")
+  check_prop_flag(footer_repeat, "footer_repeat")
+  check_prop_colour(default_line_color, "default_line_color")
 
   z <- list(
     tabcolsep = tabcolsep,
@@ -342,4 +268,89 @@ opts_ft_pdf <- function(
   )
   class(z) <- "opts_ft_pdf"
   z
+}
+
+
+# Checks of set_table_properties() and of its `opts_*` lists: a wrong value
+# stops here, with its name, rather than later in a writer.
+prop_value_str <- function(value) {
+  if (is.null(value)) {
+    return("NULL")
+  }
+  if (is.character(value) && length(value) == 1 && !is.na(value)) {
+    return(paste0("\"", value, "\""))
+  }
+  paste(deparse(value, width.cutoff = 60L), collapse = " ")
+}
+
+stop_prop <- function(name, expected, value) {
+  stop(
+    sprintf("`%s` must be %s, not %s.", name, expected, prop_value_str(value)),
+    call. = FALSE
+  )
+}
+
+check_prop_flag <- function(value, name) {
+  if (!is.logical(value) || length(value) != 1 || is.na(value)) {
+    stop_prop(name, "TRUE or FALSE", value)
+  }
+  invisible(TRUE)
+}
+
+check_prop_number <- function(value, name, expected, max = Inf) {
+  if (!is.numeric(value) || length(value) != 1 || is.na(value) ||
+    value < 0 || value > max) {
+    stop_prop(name, expected, value)
+  }
+  invisible(TRUE)
+}
+
+check_prop_choice <- function(value, name, choices) {
+  if (!is.character(value) || length(value) != 1 || !value %in% choices) {
+    stop_prop(
+      name,
+      paste0("one of ", paste0("\"", choices, "\"", collapse = ", ")),
+      value
+    )
+  }
+  invisible(TRUE)
+}
+
+check_prop_string <- function(value, name, null_ok = TRUE) {
+  if (is.null(value) && null_ok) {
+    return(invisible(TRUE))
+  }
+  if (!is.character(value) || length(value) != 1 || is.na(value)) {
+    stop_prop(name, "a single string", value)
+  }
+  invisible(TRUE)
+}
+
+check_prop_colour <- function(value, name) {
+  ok <- is.character(value) && length(value) == 1 && !is.na(value) &&
+    !inherits(try(col2rgb(value), silent = TRUE), "try-error")
+  if (!ok) {
+    stop_prop(name, "a colour", value)
+  }
+  invisible(TRUE)
+}
+
+check_prop_list <- function(value, name, fun = NULL, allowed = names(formals(fun))) {
+  if (!is.list(value)) {
+    stop_prop(name, "a list", value)
+  }
+  unknown <- setdiff(names(value), allowed)
+  if (length(unknown) > 0 || (length(value) > 0 && is.null(names(value)))) {
+    what <- if (length(unknown) > 0) unknown[1] else "an unnamed element"
+    stop(
+      sprintf(
+        "%s is not an element of `%s`, which takes: %s.",
+        if (length(unknown) > 0) paste0("`", what, "`") else what,
+        name,
+        paste(allowed, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
 }

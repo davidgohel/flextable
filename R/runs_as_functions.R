@@ -251,7 +251,10 @@ runs_as_latex <- function(
     by = intersect(colnames(unique_text_props), colnames(txt_data))
   )
 
-  span_latexstyle_lr <- as_table_latexstyle_lr(unique_text_props)
+  span_latexstyle_lr <- as_table_latexstyle_lr(
+    unique_text_props,
+    fonts_ignore = table_fonts_ignore(x)
+  )
 
   dat <- merge(txt_data, span_latexstyle_lr, by = "classname")
   setkeyv(dat, cols = NULL)

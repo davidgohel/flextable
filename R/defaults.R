@@ -97,6 +97,8 @@ flextable_global$defaults <- default_flextable_settings
 #' @param fonts_ignore if TRUE, pdf-engine pdflatex can be used instead of
 #' xelatex or lualatex. If pdflatex is used, fonts will be ignored because they are
 #' not supported by pdflatex, whereas with the xelatex and lualatex engines they are.
+#' It is the value a new table starts with; change it for one table with
+#' `set_table_properties(opts_pdf = list(fonts_ignore = ))`.
 #' @param extra_css css instructions to be integrated with the table.
 #' @param scroll NULL or a list if you want to add a scroll-box.
 #' See **scroll** element of argument `opts_html` in function [set_table_properties()].

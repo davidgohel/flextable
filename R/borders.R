@@ -1,34 +1,29 @@
 # borders format ----
 
 #' @export
-#' @title Set cell borders
-#' @description change borders of selected rows and columns of a flextable.
-#' This function is **not to be used by end user** (it requires careful
-#' settings to avoid overlapping borders) but only for programming purposes.
+#' @title Set cell borders (legacy function)
+#' @description
+#' `border()` is a legacy, low-level function, kept for compatibility and
+#' for programming purposes. **It is not meant to format a table: use the
+#' functions listed below instead.**
 #'
-#' If you need to add borders, use instead other functions:
+#' The functions below work on the whole border grid of the table: they
+#' set both sides of each line they draw, so that it renders the same way
+#' in every output format.
 #'
-#' These set borders for the whole table : [border_outer()],
-#' [border_inner_h()] and [border_inner_v()].
+#' For borders of the whole table: [border_outer()], [border_inner_h()],
+#' [border_inner_v()] and [border_inner()].
 #'
-#' To add horizontal or vertical lines in the table at specific location,
-#' use:
+#' For lines at specific locations:
 #'
-#' - [hline()]: set bottom borders (inner horizontal)
-#' - [vline()]: set right borders (inner vertical)
+#' - [hline()]: a horizontal line below the selected rows
+#' - [vline()]: a vertical line right of the selected columns
+#' - [hline_top()], [hline_bottom()]: the top and bottom of a table part
+#' - [vline_left()], [vline_right()]: the left and right of the table
 #'
-#' To add following horizontal or vertical lines at
-#' beginning or end of the table, use:
+#' To highlight cells with a frame: [surround()].
 #'
-#' - [hline_top()]: set the top border (outer horizontal)
-#' - [hline_bottom()]: set the bottom border (outer horizontal)
-#' - [vline_left()]: set the left border (outer vertical)
-#' - [vline_right()]: set the right border (outer vertical)
-#'
-#' If you want to highlight specific cells with some borders, use
-#' [surround()].
-#' @note
-#' pdf and pptx outputs do not support `border()` usage.
+#' To remove borders: [border_remove()].
 #' @template params_x_i_j_part_all
 #' @param border border (shortcut for top, bottom, left and right)
 #' @param border.top border top

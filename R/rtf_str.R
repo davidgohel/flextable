@@ -193,9 +193,6 @@ rtf_rows <- function(value, page_break_before = isTRUE(value$properties$opts_wor
   heights[hrule %in% "exact"] <- -heights[hrule %in% "exact"]
   heights <- paste0("\\trrh", heights)
 
-  header_str <- rep("", nrow(cell_hrule))
-  header_str[cell_hrule$.part %in% "header"] <- "\\trhdr"
-
   if (value$properties$layout %in% "fixed") {
     autofit <- "\\trautofit0"
   } else {
@@ -203,7 +200,9 @@ rtf_rows <- function(value, page_break_before = isTRUE(value$properties$opts_wor
   }
 
   header_str <- rep("", nrow(cell_hrule))
-  header_str[cell_hrule$.part %in% "header"] <- "\\trhdr"
+  if (!isFALSE(value$properties$opts_word$repeat_headers)) {
+    header_str[cell_hrule$.part %in% "header"] <- "\\trhdr"
+  }
 
   rows <- paste0(
     "\\trowd",

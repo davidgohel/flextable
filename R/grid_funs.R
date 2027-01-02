@@ -1315,7 +1315,8 @@ grid_data_adjust_heights <- function(grid_data) {
 # with Arial and Liberation Sans (measured on the PDF rendered by Word, 8 to
 # 36 points). Word takes these values from the table OS/2 of the font, but
 # for these two fonts it uses about 1/3 above and 0.07 below instead of
-# their values (0.477 and 0.138). Also used by the HTML output.
+# their values (0.477 and 0.138). Also used by the HTML output and by the
+# measures of widths and heights.
 script_size <- 0.65
 script_shift <- c(superscript = 0.34, subscript = -0.07)
 

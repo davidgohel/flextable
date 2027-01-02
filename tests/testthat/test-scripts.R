@@ -61,3 +61,21 @@ test_that("HTML scripts are sized and shifted from the font size of the text", {
     )))
   }
 })
+
+test_that("Typst scripts are written at the size of the text", {
+  # Typst reduces the content of #super[] and #sub[] itself
+  typ <- flextable:::gen_raw_typst(scripts_ft(20))
+  scripts <- regmatches(typ, gregexpr("#(super|sub)\\[#text\\([^)]*\\)", typ))[[1]]
+  expect_length(scripts, 2L)
+  expect_true(all(grepl("size: 20pt", scripts, fixed = TRUE)))
+})
+
+test_that("widths and heights measure scripts at 65% of the font size", {
+  width <- function(...) {
+    ft <- flextable(data.frame(x = 1))
+    ft <- compose(ft, j = "x", value = as_paragraph("x", ...))
+    dim_pretty(ft, part = "body")$widths
+  }
+  ratio <- (width(as_sup("mmmmmmmm")) - width()) / (width("mmmmmmmm") - width())
+  expect_equal(ratio, 0.65, tolerance = 0.02)
+})

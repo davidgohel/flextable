@@ -16,12 +16,10 @@ test_that("set_table_properties rejects invalid width", {
 test_that("set_table_properties validates word_title and word_description", {
   expect_error(
     set_table_properties(ft, word_title = 123),
-    "is.character"
+    "`word_title` must be a single string, not 123.",
+    fixed = TRUE
   )
-  expect_error(
-    set_table_properties(ft, word_title = "Title"),
-    "is.character"
-  )
+  expect_no_error(set_table_properties(ft, word_title = "Title"))
   expect_no_error(
     set_table_properties(ft, word_title = "Title", word_description = "Desc")
   )
@@ -66,10 +64,16 @@ test_that("opts_ft_word rejects invalid split", {
   )
 })
 
-test_that("opts_ft_word rejects invalid keep_with_next", {
-  expect_error(
-    set_table_properties(ft, opts_word = list(keep_with_next = 1)),
-    "keep_with_next"
+test_that("keep_with_next in opts_word warns and is ignored", {
+  expect_warning(
+    x <- set_table_properties(ft, opts_word = list(keep_with_next = TRUE)),
+    class = "flextable_ignored"
+  )
+  expect_null(x$properties$opts_word$keep_with_next)
+  expect_warning(
+    set_table_properties(ft, opts_word = list(keep_with_next = TRUE)),
+    "paginate()",
+    fixed = TRUE
   )
 })
 
@@ -85,12 +89,10 @@ test_that("opts_ft_word accepts valid values", {
     ft,
     opts_word = list(
       split = TRUE,
-      keep_with_next = FALSE,
       repeat_headers = TRUE
     )
   )
   expect_true(ft2$properties$opts_word$split)
-  expect_false(ft2$properties$opts_word$keep_with_next)
   expect_true(ft2$properties$opts_word$repeat_headers)
 })
 
@@ -143,7 +145,8 @@ test_that("opts_ft_pdf rejects invalid float", {
 test_that("opts_ft_pdf rejects invalid caption_repeat", {
   expect_error(
     set_table_properties(ft, opts_pdf = list(caption_repeat = "yes")),
-    "logical"
+    "`caption_repeat` must be TRUE or FALSE, not \"yes\".",
+    fixed = TRUE
   )
 })
 

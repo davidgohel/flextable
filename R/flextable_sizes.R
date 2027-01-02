@@ -462,7 +462,7 @@ fit_columns_metrics <- function(x) {
 
   fontsize <- txt_data$font.size
   not_baseline <- !(txt_data$vertical.align %in% "baseline")
-  fontsize[not_baseline] <- fontsize[not_baseline] / 2
+  fontsize[not_baseline] <- fontsize[not_baseline] * script_size
 
   extents_values <- gdtools::strings_sizes(
     txt_data$txt,
@@ -1178,7 +1178,7 @@ text_metric <- function(x) {
 
   fontsize <- txt_data$font.size
   not_baseline <- !(txt_data$vertical.align %in% "baseline")
-  fontsize[not_baseline] <- fontsize[not_baseline] / 2
+  fontsize[not_baseline] <- fontsize[not_baseline] * script_size
 
   extents_values <- gdtools::strings_sizes(
     txt_data$txt,
@@ -1285,7 +1285,7 @@ wrapped_part_heights <- function(x) {
 
   font_size <- pieces$font.size
   is_script <- !(pieces$vertical.align %in% "baseline")
-  font_size[is_script] <- font_size[is_script] / 2
+  font_size[is_script] <- font_size[is_script] * script_size
   pieces$piece_width <- gdtools::strings_sizes(
     pieces$piece,
     fontname = pieces$font.family,

@@ -11,7 +11,7 @@ sanitize_latex_str <- function(str) {
   z
 }
 
-as_table_latexstyle_lr <- function(x) {
+as_table_latexstyle_lr <- function(x, fonts_ignore = FALSE) {
   left <- character(nrow(x))
   right <- character(nrow(x))
 
@@ -52,8 +52,8 @@ as_table_latexstyle_lr <- function(x) {
   right <- paste0(fontsize_right, right)
 
   fonts_ok <- get_pdf_engine() %in% c("xelatex", "lualatex")
-  if (fonts_ok && !flextable_global$defaults$fonts_ignore) {
-    font_family_left <- sprintf("{\\fontspec{%s} ", x$font.family)
+  if (fonts_ok && !fonts_ignore) {
+    font_family_left <- sprintf("{\\fontspec{%s}{}", x$font.family)
     font_family_right <- rep("}", nrow(x))
     font_family_left[is.na(x$font.family)] <- ""
     font_family_right[is.na(x$font.family)] <- ""
@@ -221,4 +221,14 @@ img_to_latex <- function(img_data, width, height) {
   )
   str_raster <- as.character(unlist(str_raster))
   str_raster
+}
+
+# The table's own `fonts_ignore`, set by set_table_properties() from the
+# session default; a table saved before it existed falls back to the session.
+table_fonts_ignore <- function(x) {
+  value <- x$properties$opts_pdf$fonts_ignore
+  if (is.null(value)) {
+    value <- flextable_global$defaults$fonts_ignore
+  }
+  isTRUE(value)
 }

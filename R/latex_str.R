@@ -23,12 +23,15 @@ add_latex_dep <- function(float = FALSE, wrapfig = FALSE) {
 }
 
 #' @importFrom rmarkdown latex_dependency
-list_latex_dep <- function(float = FALSE, wrapfig = FALSE) {
+list_latex_dep <- function(
+  float = FALSE,
+  wrapfig = FALSE,
+  fonts_ignore = flextable_global$defaults$fonts_ignore
+) {
   if (!is_latex_output()) {
     return(list())
   }
 
-  fonts_ignore <- flextable_global$defaults$fonts_ignore
   fontspec_compat <- get_pdf_engine() %in% c("xelatex", "lualatex")
   if (!fonts_ignore && !fontspec_compat) {
     warning(

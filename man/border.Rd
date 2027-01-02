@@ -2,7 +2,7 @@
 % Please edit documentation in R/borders.R
 \name{border}
 \alias{border}
-\title{Set cell borders}
+\title{Set cell borders (legacy function)}
 \usage{
 border(
   x,
@@ -41,36 +41,28 @@ parameter} in <\code{\link[=flextable_selectors]{Selectors in flextable}}>.
 Value 'all' can be used.}
 }
 \description{
-change borders of selected rows and columns of a flextable.
-This function is \strong{not to be used by end user} (it requires careful
-settings to avoid overlapping borders) but only for programming purposes.
+\code{border()} is a legacy, low-level function, kept for compatibility and
+for programming purposes. \strong{It is not meant to format a table: use the
+functions listed below instead.}
 
-If you need to add borders, use instead other functions:
+The functions below work on the whole border grid of the table: they
+set both sides of each line they draw, so that it renders the same way
+in every output format.
 
-These set borders for the whole table : \code{\link[=border_outer]{border_outer()}},
-\code{\link[=border_inner_h]{border_inner_h()}} and \code{\link[=border_inner_v]{border_inner_v()}}.
+For borders of the whole table: \code{\link[=border_outer]{border_outer()}}, \code{\link[=border_inner_h]{border_inner_h()}},
+\code{\link[=border_inner_v]{border_inner_v()}} and \code{\link[=border_inner]{border_inner()}}.
 
-To add horizontal or vertical lines in the table at specific location,
-use:
+For lines at specific locations:
 \itemize{
-\item \code{\link[=hline]{hline()}}: set bottom borders (inner horizontal)
-\item \code{\link[=vline]{vline()}}: set right borders (inner vertical)
+\item \code{\link[=hline]{hline()}}: a horizontal line below the selected rows
+\item \code{\link[=vline]{vline()}}: a vertical line right of the selected columns
+\item \code{\link[=hline_top]{hline_top()}}, \code{\link[=hline_bottom]{hline_bottom()}}: the top and bottom of a table part
+\item \code{\link[=vline_left]{vline_left()}}, \code{\link[=vline_right]{vline_right()}}: the left and right of the table
 }
 
-To add following horizontal or vertical lines at
-beginning or end of the table, use:
-\itemize{
-\item \code{\link[=hline_top]{hline_top()}}: set the top border (outer horizontal)
-\item \code{\link[=hline_bottom]{hline_bottom()}}: set the bottom border (outer horizontal)
-\item \code{\link[=vline_left]{vline_left()}}: set the left border (outer vertical)
-\item \code{\link[=vline_right]{vline_right()}}: set the right border (outer vertical)
-}
+To highlight cells with a frame: \code{\link[=surround]{surround()}}.
 
-If you want to highlight specific cells with some borders, use
-\code{\link[=surround]{surround()}}.
-}
-\note{
-pdf and pptx outputs do not support \code{border()} usage.
+To remove borders: \code{\link[=border_remove]{border_remove()}}.
 }
 \examples{
 library(officer)

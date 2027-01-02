@@ -146,7 +146,9 @@ paragraph.
 
 \item{fonts_ignore}{if TRUE, pdf-engine pdflatex can be used instead of
 xelatex or lualatex. If pdflatex is used, fonts will be ignored because they are
-not supported by pdflatex, whereas with the xelatex and lualatex engines they are.}
+not supported by pdflatex, whereas with the xelatex and lualatex engines they are.
+It is the value a new table starts with; change it for one table with
+\code{set_table_properties(opts_pdf = list(fonts_ignore = ))}.}
 
 \item{theme_fun}{a single character value (the name of the theme function
 to be applied) or a theme function (input is a flextable, output is a flextable).}

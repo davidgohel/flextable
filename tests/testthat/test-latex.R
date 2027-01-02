@@ -514,3 +514,16 @@ test_that("the LaTeX lengths are defined only once", {
   expect_true(any(grepl("\\ifdefined\\Oldarrayrulewidth\\else", lines, fixed = TRUE)))
   expect_false(any(grepl("^\\\\newlength", lines)))
 })
+
+test_that("a text starting with a bracket is not read as fontspec options", {
+  flextable:::fake_quarto()
+  local_rmarkdown_metadata(list("pdf-engine" = "xelatex"))
+  knitr::opts_knit$set("rmarkdown.pandoc.args" = NULL)
+
+  ft <- flextable(data.frame(ci = "[0.1, 0.5]"))
+  ft <- font(ft, fontname = "Arial", part = "all")
+  str <- flextable:::gen_raw_latex(ft)
+  expect_match(str, "\\fontspec{Arial}{}[0.1,", fixed = TRUE)
+
+  knitr::opts_knit$set("quarto.version" = NULL)
+})
