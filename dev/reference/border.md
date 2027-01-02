@@ -1,43 +1,41 @@
-# Set cell borders
+# Set cell borders (legacy function)
 
-change borders of selected rows and columns of a flextable. This
-function is **not to be used by end user** (it requires careful settings
-to avoid overlapping borders) but only for programming purposes.
+`border()` is a legacy, low-level function, kept for compatibility and
+for programming purposes. **It is not meant to format a table: use the
+functions listed below instead.**
 
-If you need to add borders, use instead other functions:
+The functions below work on the whole border grid of the table: they set
+both sides of each line they draw, so that it renders the same way in
+every output format.
 
-These set borders for the whole table :
+For borders of the whole table:
 [`border_outer()`](https://davidgohel.github.io/flextable/dev/reference/border_outer.md),
-[`border_inner_h()`](https://davidgohel.github.io/flextable/dev/reference/border_inner_h.md)
+[`border_inner_h()`](https://davidgohel.github.io/flextable/dev/reference/border_inner_h.md),
+[`border_inner_v()`](https://davidgohel.github.io/flextable/dev/reference/border_inner_v.md)
 and
-[`border_inner_v()`](https://davidgohel.github.io/flextable/dev/reference/border_inner_v.md).
+[`border_inner()`](https://davidgohel.github.io/flextable/dev/reference/border_inner.md).
 
-To add horizontal or vertical lines in the table at specific location,
-use:
+For lines at specific locations:
 
 - [`hline()`](https://davidgohel.github.io/flextable/dev/reference/hline.md):
-  set bottom borders (inner horizontal)
+  a horizontal line below the selected rows
 
 - [`vline()`](https://davidgohel.github.io/flextable/dev/reference/vline.md):
-  set right borders (inner vertical)
+  a vertical line right of the selected columns
 
-To add following horizontal or vertical lines at beginning or end of the
-table, use:
+- [`hline_top()`](https://davidgohel.github.io/flextable/dev/reference/hline_top.md),
+  [`hline_bottom()`](https://davidgohel.github.io/flextable/dev/reference/hline_bottom.md):
+  the top and bottom of a table part
 
-- [`hline_top()`](https://davidgohel.github.io/flextable/dev/reference/hline_top.md):
-  set the top border (outer horizontal)
+- [`vline_left()`](https://davidgohel.github.io/flextable/dev/reference/vline_left.md),
+  [`vline_right()`](https://davidgohel.github.io/flextable/dev/reference/vline_right.md):
+  the left and right of the table
 
-- [`hline_bottom()`](https://davidgohel.github.io/flextable/dev/reference/hline_bottom.md):
-  set the bottom border (outer horizontal)
-
-- [`vline_left()`](https://davidgohel.github.io/flextable/dev/reference/vline_left.md):
-  set the left border (outer vertical)
-
-- [`vline_right()`](https://davidgohel.github.io/flextable/dev/reference/vline_right.md):
-  set the right border (outer vertical)
-
-If you want to highlight specific cells with some borders, use
+To highlight cells with a frame:
 [`surround()`](https://davidgohel.github.io/flextable/dev/reference/surround.md).
+
+To remove borders:
+[`border_remove()`](https://davidgohel.github.io/flextable/dev/reference/border_remove.md).
 
 ## Usage
 
@@ -100,10 +98,6 @@ border(
   in
   \<[`Selectors in flextable`](https://davidgohel.github.io/flextable/dev/reference/flextable_selectors.md)\>.
   Value 'all' can be used.
-
-## Note
-
-pdf and pptx outputs do not support `border()` usage.
 
 ## Examples
 

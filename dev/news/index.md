@@ -51,6 +51,39 @@
 
 ### Changes
 
+- The help of
+  [`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md)
+  says that an ‘autofit’ layout does not wrap text in LaTeX.
+- The help of
+  [`border()`](https://davidgohel.github.io/flextable/dev/reference/border.md)
+  says it is a legacy function, not meant to format a table, and points
+  to the functions that replace it.
+- [`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md)
+  checks its values when it is called: a wrong `layout`, `width` or
+  `align`, an `NA`, a value of the wrong type, or a name that is not an
+  element of `opts_html`, `opts_word`, `opts_pdf` or `scroll` stops it
+  with the name and what it can be. These values were stored, then
+  failed in a writer with a message that did not say the cause, or were
+  dropped without a word (`opts_html`). `word_title` and
+  `word_description` can be given one without the other.
+- [`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md)
+  says in its help that each call sets all the properties again, from
+  the defaults for what it is not given.
+- PDF: `opts_pdf = list(fonts_ignore = )` is read for the table; it was
+  stored and the session value of
+  `set_flextable_defaults(fonts_ignore = )` was read instead. The
+  session value is still the value a table starts with.
+- RTF: `opts_word = list(repeat_headers = FALSE)` no longer repeats the
+  header rows on each page, as in ‘Word’.
+- Word: `opts_word = list(keep_with_next = )` of
+  [`set_table_properties()`](https://davidgohel.github.io/flextable/dev/reference/set_table_properties.md)
+  had no effect; it is no longer documented and warns that it is
+  ignored.
+  [`paginate()`](https://davidgohel.github.io/flextable/dev/reference/paginate.md)
+  and
+  [`keep_with_next()`](https://davidgohel.github.io/flextable/dev/reference/keep_with_next.md)
+  keep rows together
+  ([\#744](https://github.com/davidgohel/flextable/issues/744)).
 - [`save_as_docx()`](https://davidgohel.github.io/flextable/dev/reference/save_as_docx.md)
   and `print(preview = )` keep the alignment set on the table: their
   `align` argument is `NULL` by default.
@@ -62,6 +95,21 @@
 
 ### Fixes
 
+- PDF: `opts_pdf = list(tabcolsep = )` is written at its value; `2.5`
+  was written `2pt`.
+- [`valign()`](https://davidgohel.github.io/flextable/dev/reference/valign.md)
+  refuses a value other than “top”, “center” and “bottom”, and lists
+  them; “middle” reached LaTeX, which failed with “Illegal pream-token”
+  ([\#743](https://github.com/davidgohel/flextable/issues/743)).
+- PDF with ‘xelatex’ or ‘lualatex’: a text that starts with `[` is no
+  longer read as an option of the font and lost
+  ([\#741](https://github.com/davidgohel/flextable/issues/741)).
+- Superscripts and subscripts: drawn at 65% of the font size in Typst,
+  where they were smaller, and measured at that size by
+  [`dim_pretty()`](https://davidgohel.github.io/flextable/dev/reference/dim_pretty.md),
+  [`autofit()`](https://davidgohel.github.io/flextable/dev/reference/autofit.md)
+  and the other measures, where they were measured at half
+  ([\#742](https://github.com/davidgohel/flextable/issues/742)).
 - [`save_as_html()`](https://davidgohel.github.io/flextable/dev/reference/save_as_html.md)
   runs `post_process_all` and `post_process_html` once each; it ran them
   twice, so a footer line they added appeared twice.

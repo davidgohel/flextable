@@ -13,7 +13,7 @@ to re-init all values with the package defaults."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.068</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.075</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -245,7 +245,9 @@ paragraph.</p></li>
 <dt id="arg-fonts-ignore">fonts_ignore<a class="anchor" aria-label="anchor" href="#arg-fonts-ignore"></a></dt>
 <dd><p>if TRUE, pdf-engine pdflatex can be used instead of
 xelatex or lualatex. If pdflatex is used, fonts will be ignored because they are
-not supported by pdflatex, whereas with the xelatex and lualatex engines they are.</p></dd>
+not supported by pdflatex, whereas with the xelatex and lualatex engines they are.
+It is the value a new table starts with; change it for one table with
+<code>set_table_properties(opts_pdf = list(fonts_ignore = ))</code>.</p></dd>
 
 
 <dt id="arg-theme-fun">theme_fun<a class="anchor" aria-label="anchor" href="#arg-theme-fun"></a></dt>

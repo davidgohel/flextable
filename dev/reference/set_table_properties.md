@@ -8,6 +8,17 @@ If layout is fixed, column widths will be used to display the table;
 If layout is autofit, column widths will not be used; table width is
 used (as a percentage).
 
+Each call sets all the properties of the table: an argument, or an
+element of an `opts_*` list, that is not given takes its default value
+again, from
+[`set_flextable_defaults()`](https://davidgohel.github.io/flextable/dev/reference/set_flextable_defaults.md),
+and what an earlier call set is lost. Give all the properties of a table
+in one call.
+
+A wrong value stops the call, with its name and what it can be, and so
+does a name that is not an element of `opts_html`, `opts_word`,
+`opts_pdf` or `scroll`.
+
 ## Usage
 
 ``` r
@@ -36,7 +47,9 @@ set_table_properties(
 
   'autofit' or 'fixed' algorithm. Default to 'fixed'. An 'autofit'
   layout lets HTML, Word, LaTeX, Typst and RTF work out the widths of
-  the columns from their content. A slide, a sheet of 'Excel' and an
+  the columns from their content. In LaTeX, a column then takes the
+  width of its content and its text is not wrapped: a long text can make
+  the table wider than the page. A slide, a sheet of 'Excel' and an
   image have no such layout: there the columns keep the widths of the
   table, and a warning says so; measure them with
   [`autofit()`](https://davidgohel.github.io/flextable/dev/reference/autofit.md)
@@ -92,12 +105,9 @@ set_table_properties(
   - 'split': Word option 'Allow row to break across pages' can be
     activated when TRUE.
 
-  - 'keep_with_next': Word option 'keep rows together' is activated when
-    TRUE. It avoids page break within tables. This is handy for small
-    tables, i.e. less than a page height.
-
-  - 'repeat_headers': Word option 'Repeat as header row' is activated
-    and associated to header rows when TRUE.
+  - 'repeat_headers': the header rows are repeated at the top of each
+    page, in Word and RTF, when TRUE ('Word' option 'Repeat as header
+    row'). Default is TRUE.
 
   - 'page_break_before': the table starts a new page, in Word and RTF,
     when TRUE ('Word' paragraph option 'Page break before' on its first
@@ -149,16 +159,18 @@ set_table_properties(
     rows that do not fit are lost (the log only says "Float too large
     for page"). Keep 'none' for a table that can be longer than a page.
 
-  - 'fonts_ignore': if TRUE, pdf-engine 'pdflatex' can be used instead
-    of 'xelatex' or 'lualatex.' If pdflatex is used, fonts will be
-    ignored because they are not supported by pdflatex, whereas with the
-    xelatex and lualatex engines they are.
+  - 'fonts_ignore': if TRUE, the fonts of the table are not written, and
+    pdf-engine 'pdflatex' can be used instead of 'xelatex' or 'lualatex'
+    without a warning. If pdflatex is used, fonts are ignored because
+    they are not supported by pdflatex, whereas with the xelatex and
+    lualatex engines they are. Default is the value of
+    `set_flextable_defaults(fonts_ignore = )`.
 
   - 'caption_repeat': a boolean that indicates if the caption should be
     repeated along pages. Its default value is `TRUE`.
 
   - 'footer_repeat': a boolean that indicates if the footer should be
-    repeated along pages. Its default value is `TRUE`.
+    repeated along pages. Its default value is `FALSE`.
 
   - 'default_line_color': default line color, restored globally after
     the flextable is produced.

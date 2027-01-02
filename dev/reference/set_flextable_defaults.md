@@ -223,7 +223,9 @@ init_flextable_defaults()
   if TRUE, pdf-engine pdflatex can be used instead of xelatex or
   lualatex. If pdflatex is used, fonts will be ignored because they are
   not supported by pdflatex, whereas with the xelatex and lualatex
-  engines they are.
+  engines they are. It is the value a new table starts with; change it
+  for one table with
+  `set_table_properties(opts_pdf = list(fonts_ignore = ))`.
 
 - theme_fun:
 

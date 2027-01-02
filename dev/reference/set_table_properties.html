@@ -4,12 +4,26 @@ algorithm.
 If layout is fixed, column widths will be used to display the table;
 width is ignored.
 If layout is autofit, column widths will not be used;
-table width is used (as a percentage)."><meta property="og:description" content="Set table layout and table width. Default to fixed
+table width is used (as a percentage).
+Each call sets all the properties of the table: an argument, or an
+element of an opts_* list, that is not given takes its default value
+again, from set_flextable_defaults(), and what an earlier call set is
+lost. Give all the properties of a table in one call.
+A wrong value stops the call, with its name and what it can be, and so
+does a name that is not an element of opts_html, opts_word,
+opts_pdf or scroll."><meta property="og:description" content="Set table layout and table width. Default to fixed
 algorithm.
 If layout is fixed, column widths will be used to display the table;
 width is ignored.
 If layout is autofit, column widths will not be used;
-table width is used (as a percentage)."><meta property="og:image" content="https://davidgohel.github.io/flextable/logo.png"><meta name="robots" content="noindex"><!-- dependencies from examples --><link href="libs/tabwid-1.1.3/tabwid.css" rel="stylesheet"><script src="libs/tabwid-1.1.3/tabwid.js"></script></head><body>
+table width is used (as a percentage).
+Each call sets all the properties of the table: an argument, or an
+element of an opts_* list, that is not given takes its default value
+again, from set_flextable_defaults(), and what an earlier call set is
+lost. Give all the properties of a table in one call.
+A wrong value stops the call, with its name and what it can be, and so
+does a name that is not an element of opts_html, opts_word,
+opts_pdf or scroll."><meta property="og:image" content="https://davidgohel.github.io/flextable/logo.png"><meta name="robots" content="noindex"><!-- dependencies from examples --><link href="libs/tabwid-1.1.3/tabwid.css" rel="stylesheet"><script src="libs/tabwid-1.1.3/tabwid.js"></script></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +31,7 @@ table width is used (as a percentage)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">flextable</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.068</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.10.6.075</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +63,13 @@ algorithm.</p>
 <code>width</code> is ignored.</p>
 <p>If layout is autofit, column widths will not be used;
 table width is used (as a percentage).</p>
+<p>Each call sets all the properties of the table: an argument, or an
+element of an <code>opts_*</code> list, that is not given takes its default value
+again, from <code><a href="set_flextable_defaults.html">set_flextable_defaults()</a></code>, and what an earlier call set is
+lost. Give all the properties of a table in one call.</p>
+<p>A wrong value stops the call, with its name and what it can be, and so
+does a name that is not an element of <code>opts_html</code>, <code>opts_word</code>,
+<code>opts_pdf</code> or <code>scroll</code>.</p>
     </div>
 
     <div class="section level2">
@@ -78,7 +99,9 @@ table width is used (as a percentage).</p>
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
 <dd><p>'autofit' or 'fixed' algorithm. Default to 'fixed'. An
 'autofit' layout lets HTML, Word, LaTeX, Typst and RTF work out the
-widths of the columns from their content. A slide, a sheet of 'Excel' and
+widths of the columns from their content. In LaTeX, a column then
+takes the width of its content and its text is not wrapped: a long text
+can make the table wider than the page. A slide, a sheet of 'Excel' and
 an image have no such layout: there the columns keep the widths of the
 table, and a warning says so; measure them with <code><a href="autofit.html">autofit()</a></code> or set them
 with <code><a href="width.html">width()</a></code>.</p></dd>
@@ -123,11 +146,9 @@ css to add, .i.e: <code>border:1px solid red;</code>.</p></li>
 <dt id="arg-opts-word">opts_word<a class="anchor" aria-label="anchor" href="#arg-opts-word"></a></dt>
 <dd><p>Word options as a list. Supported elements are:</p><ul><li><p>'split':  Word option 'Allow row to break across pages' can be
 activated when TRUE.</p></li>
-<li><p>'keep_with_next': Word option 'keep rows together' is
-activated when TRUE. It avoids page break within tables. This
-is handy for small tables, i.e. less than a page height.</p></li>
-<li><p>'repeat_headers': Word option 'Repeat as header row' is
-activated and associated to header rows when TRUE.</p></li>
+<li><p>'repeat_headers': the header rows are repeated at the top of each
+page, in Word and RTF, when TRUE ('Word' option 'Repeat as header row').
+Default is TRUE.</p></li>
 <li><p>'page_break_before': the table starts a new page, in Word and RTF,
 when TRUE ('Word' paragraph option 'Page break before' on its first
 row, or on its caption when the caption is above the table).
@@ -158,13 +179,16 @@ paragraph.</p></li>
 table must fit on one page: LaTeX can not break a float, and the rows
 that do not fit are lost (the log only says "Float too large for
 page"). Keep 'none' for a table that can be longer than a page.</p></li>
-<li><p>'fonts_ignore': if TRUE, pdf-engine 'pdflatex' can be used instead of
-'xelatex' or 'lualatex.' If pdflatex is used, fonts will be ignored because they are
-not supported by pdflatex, whereas with the xelatex and lualatex engines they are.</p></li>
+<li><p>'fonts_ignore': if TRUE, the fonts of the table are not written, and
+pdf-engine 'pdflatex' can be used instead of 'xelatex' or 'lualatex'
+without a warning. If pdflatex is used, fonts are ignored because they
+are not supported by pdflatex, whereas with the xelatex and lualatex
+engines they are. Default is the value of
+<code>set_flextable_defaults(fonts_ignore = )</code>.</p></li>
 <li><p>'caption_repeat': a boolean that indicates if the caption should be
 repeated along pages. Its default value is <code>TRUE</code>.</p></li>
 <li><p>'footer_repeat': a boolean that indicates if the footer should be
-repeated along pages. Its default value is <code>TRUE</code>.</p></li>
+repeated along pages. Its default value is <code>FALSE</code>.</p></li>
 <li><p>'default_line_color': default line color, restored globally after
 the flextable is produced.</p></li>
 </ul></dd>
